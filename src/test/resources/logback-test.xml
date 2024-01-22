@@ -1,0 +1,21 @@
+<configuration debug="false">
+
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} %X{correlation_id} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <logger name="net.priceradar" level="DEBUG"/>
+
+  <logger name="io.micronaut.flyway" level="INFO"/>
+
+  <!-- known noisy loggers -->
+  <Logger name="org.apache.zookeeper" level="WARN"/>
+  <Logger name="org.apache.kafka.clients" level="WARN"/>
+  <Logger name="org.apache.kafka.common" level="WARN"/>
+
+  <root level="info">
+    <appender-ref ref="STDOUT"/>
+  </root>
+</configuration>

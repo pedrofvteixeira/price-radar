@@ -1,0 +1,180 @@
+import static org.jsonschema2pojo.InclusionLevel.NON_NULL
+
+buildscript {
+    dependencies {
+        classpath("org.jsonschema2pojo:jsonschema2pojo-gradle-plugin:$jsonschema2pojoVersion")
+    }
+}
+
+plugins {
+    id("io.micronaut.application") version "$micronautVersion"
+    // states which micronaut version to use, as well as its transitive dependencies
+    id("io.micronaut.aot") version "$micronautVersion"
+    id("jacoco")
+    id("com.github.johnrengelman.shadow") version "8.1.1"
+}
+
+apply plugin: "jsonschema2pojo"
+
+//set the project version for datadog versioning
+if (project.hasProperty('projVersion')) {
+    version = project.projVersion
+} else {
+    version = '0.0.1-SNAPSHOT'
+}
+
+group = "net.priceradar"
+
+repositories {
+    mavenCentral()
+    // Packages for Schema Registry
+    maven {
+        url "https://packages.confluent.io/maven/"
+    }
+    maven {
+        url "https://jitpack.io"
+    }
+}
+
+micronaut {
+    runtime("netty")
+    testRuntime("junit5")
+    processing {
+        incremental(true)
+        annotations("net.priceradar.*")
+    }
+    aot {
+        // https://micronaut-projects.github.io/micronaut-aot/latest/guide/
+        optimizeServiceLoading = true
+        convertYamlToJava = true
+        precomputeOperations = true
+        cacheEnvironment = true
+        optimizeClassLoading = true
+        deduceEnvironment = true
+        optimizeNetty = true
+    }
+}
+
+dependencies {
+    annotationProcessor "io.micronaut.data:micronaut-data-processor"
+    annotationProcessor "io.micronaut.openapi:micronaut-openapi"
+    annotationProcessor "org.projectlombok:lombok"
+
+    runtimeOnly "ch.qos.logback:logback-classic:$logbackVersion"
+    runtimeOnly("org.postgresql:postgresql:$postgresVersion")
+    runtimeOnly "net.logstash.logback:logstash-logback-encoder:$logstashLogbackEncoderVersion"
+
+    implementation "com.github.f4b6a3:uuid-creator:$uuidCreatorVersion"
+    implementation "commons-validator:commons-validator"
+    implementation "io.confluent:kafka-json-schema-serializer:$kafkaJsonSchemaSerializerVersion"
+    implementation "io.micronaut.cache:micronaut-cache-core"
+    implementation "io.micronaut.cache:micronaut-cache-caffeine"
+    implementation "io.micronaut:micronaut-jackson-databind"
+    implementation "io.micronaut.data:micronaut-data-jdbc"
+    implementation "io.micronaut.sql:micronaut-jdbc-hikari"
+    implementation "io.micronaut.flyway:micronaut-flyway"
+    implementation "io.micronaut.kafka:micronaut-kafka"
+    implementation "io.micronaut:micronaut-management"
+    implementation "io.micronaut:micronaut-runtime"
+    implementation "io.micronaut.redis:micronaut-redis-lettuce"
+    implementation "io.micronaut.validation:micronaut-validation"
+    implementation "io.swagger.core.v3:swagger-annotations"
+    implementation "javax.persistence:javax.persistence-api:$persistenceApiVersion"
+    implementation "org.apache.commons:commons-lang3:$commonsLangVersion"
+    implementation "org.apache.commons:commons-lang3:$commonsLangVersion"
+    implementation "org.apache.httpcomponents.client5:httpclient5:$apacheHttpClient"
+    implementation "org.apache.kafka:connect-runtime:$kafkaConnectRuntimeVersion"
+    implementation "org.jsoup:jsoup:$jsoupVersion"
+
+    compileOnly "org.projectlombok:lombok"
+
+    testAnnotationProcessor "io.micronaut.data:micronaut-data-processor"
+    testAnnotationProcessor "io.micronaut:micronaut-inject-java"
+    testAnnotationProcessor "io.micronaut:micronaut-inject-groovy"
+    testAnnotationProcessor "org.projectlombok:lombok"
+
+    testCompileOnly "org.projectlombok:lombok"
+
+    testImplementation "io.confluent:kafka-schema-registry-client"
+    testImplementation "io.micronaut.flyway:micronaut-flyway"
+    testImplementation "io.micronaut:micronaut-http-client"
+    testImplementation "io.micronaut.test:micronaut-test-junit5"
+    testImplementation "io.micronaut.test:micronaut-test-rest-assured"
+    testImplementation "org.assertj:assertj-core"
+    testImplementation "org.apache.kafka:kafka-clients"
+    testImplementation "org.awaitility:awaitility:$awaitilityVersion"
+    testImplementation "org.junit.jupiter:junit-jupiter-api"
+    testImplementation "org.junit.jupiter:junit-jupiter-params"
+    testImplementation "org.mockito:mockito-all:$mockitoAllVersion"
+    testImplementation "org.mockito:mockito-core"
+    testImplementation "org.mockito:mockito-inline:$mockitoVersion"
+    testImplementation "org.mockito:mockito-junit-jupiter"
+    testImplementation "org.testcontainers:junit-jupiter"
+    testImplementation "org.testcontainers:kafka"
+    testImplementation("org.testcontainers:postgresql")
+    testImplementation "org.testcontainers:testcontainers"
+}
+
+application {
+    mainClass.set("net.priceradar.Application")
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion("21")
+    targetCompatibility = JavaVersion.toVersion("21")
+}
+
+test {
+    // log test output for tests
+    testLogging.showStandardStreams = true
+    testLogging.exceptionFormat = "full"
+
+    // use JUnit 5 platform
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+    reports.xml.required = true
+
+    // exclude auto-generated classes, from jacoco reports
+    afterEvaluate {
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: ["**/generated/**"])
+        }))
+    }
+}
+
+// https://sourcegraph.com/github.com/joelittlejohn/jsonschema2pojo/-/blob/jsonschema2pojo-gradle-plugin/README.md?L179&view=code
+jsonSchema2Pojo {
+    useTitleAsClassname = false
+    includeConstructors = true
+    constructorsRequiredPropertiesOnly = true
+    generateBuilders = true
+    useInnerClassBuilders = true
+    source = files("${project.rootDir}/src/main/resources/schemas")
+    targetDirectory = file("${project.buildDir}/generated/sources")
+    targetPackage = "net.priceradar"
+    includeJsr303Annotations = true
+    includeHashcodeAndEquals = true
+    includeToString = true
+    annotationStyle = 'jackson'
+    removeOldOutput = true
+    outputEncoding = 'UTF-8'
+    includeAdditionalProperties = true
+    initializeCollections = true
+    dateTimeType = "java.time.Instant"
+
+    // Whether to add JsonFormat annotations when using Jackson 2 that cause format "date", "time", and "date-time"
+    // fields to be formatted as yyyy-MM-dd, HH:mm:ss.SSS and yyyy-MM-dd'T'HH:mm:ss.SSSZ respectively. To customize these
+    // patterns, use customDatePattern, customTimePattern, and customDateTimePattern config options or add these inside a
+    // schema to affect an individual field
+    formatDateTimes = true
+
+    // The Level of inclusion to set in the generated Java types (for Jackson serializers)
+    // ALWAYS - Value that indicates that property is to be always included, independent of value of the property.
+    // NON_NULL - Value that indicates that only properties with non-null values are to be included.
+    // (..)
+    // see https://fasterxml.github.io/jackson-annotations/javadoc/2.6/com/fasterxml/jackson/annotation/JsonInclude.Include.html
+    inclusionLevel = NON_NULL
+}

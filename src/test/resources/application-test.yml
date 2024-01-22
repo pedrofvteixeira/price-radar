@@ -1,0 +1,10 @@
+micronaut:
+  application:
+    name: price-radar
+    env: test
+  server:
+    port: 8484
+  health:
+    monitor:
+      enabled: true # feeds the /health endpoint, useful for liveness/readiness probes
+

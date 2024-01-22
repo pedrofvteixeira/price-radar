@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Price Change Event Key",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "item_id"
+  ]
+}

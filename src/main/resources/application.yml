@@ -1,0 +1,154 @@
+micronaut:
+  application:
+    name: price-radar
+  server:
+    port: 8080
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      swagger-ui:
+        paths: classpath:META-INF/swagger/views/swagger-ui
+        mapping: /swagger-ui/**
+  health:
+    monitor:
+      enabled: true # feeds the /health endpoint, useful for liveness/readiness probes
+  caches:
+    local:
+      expire-after-write: 30s
+      initial-capacity: 10
+      maximum-size: 50
+
+datasources:
+  pg-connection:
+    dialect: POSTGRES
+    url: ${POSTGRES_JDBC_URL:`jdbc:postgresql://127.0.0.1:5432/price_radar`}
+    driverClassName: org.postgresql.Driver
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:secret}
+    schemaGenerate: NONE
+    pool-name: price_radar_pool
+    schema: price_radar
+    minimumIdle: 0
+    maximumPoolSize: 100
+    maxLifetime: 900000
+    automaticValidationQuery: false
+    transactionIsolation: TRANSACTION_SERIALIZABLE
+    dataSourceProperties:
+      options: -cstatement_timeout=2500 # (ms)
+      socketTimeout: 5 # (s)
+
+flyway:
+  datasources:
+    pg-connection:
+      enabled: true
+      clean-schema: false
+      schema: price_radar
+      default-schema: price_radar
+      locations:
+        - classpath:db/migration
+
+#redis:
+#  uri: ${REDIS_URI:`redis://localhost:6379`}
+#  caches:
+#    distributed:
+#      expire-after-write: 6h
+#      key-serializer: io.micronaut.jackson.serialize.JacksonObjectSerializer
+#      value-serializer: io.micronaut.jackson.serialize.JacksonObjectSerializer
+
+kafka:
+  health.enabled: false
+  bootstrap.servers: ${KAFKA_BOOTSTRAP_SERVERS:`localhost:9092`}
+  security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+  schema.registry.url: ${SCHEMA_REGISTRY:`http://localhost:8081`}
+  auto.register.schemas: false
+  use.latest.version: true
+  # With latest.compatibility.strict=true serializer generates the schema from the entity and compares it with the
+  # latest schema from registry. We don't use auto schema registering, so we don't need it - serialization of invalid
+  # message serialization will fail anyway with json.fail.invalid.schema=true.
+  latest.compatibility.strict: false
+  json:
+    fail.invalid.schema: true
+    write.dates.iso8601: true
+  producers:
+    default:
+      retries: 3
+      key.serializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaSerializer
+      value.serializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaSerializer
+      sasl.mechanism: PLAIN
+  consumers:
+    default:
+      enable.auto.commit: true
+      auto.commit.interval.ms: 500
+      auto.offset.reset: latest
+      heartbeat.interval.ms: 3000
+      max.poll.interval.ms: 9000
+      key.deserializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaDeserializer
+      value.deserializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaDeserializer
+
+features:
+  admin:
+    evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:true}"
+  categories:
+    rest:
+      read.enabled: "${CATEGORIES_REST_READ_ENABLED:true}"
+      write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:true}"
+  domains:
+    rest:
+      read.enabled: "${DOMAINS_REST_READ_ENABLED:true}"
+      write.enabled: "${DOMAINS_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:true}"
+  items:
+    kafka:
+      register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:true}"
+      registered.enabled: "${ITEM_KAFKA_REGISTERED_ENABLED:true}"
+    rest:
+      read.enabled: "${ITEMS_REST_READ_ENABLED:true}"
+      write.enabled: "${ITEMS_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEMS_REST_DELETE_ENABLED:true}"
+  item-prices:
+    kafka:
+      update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:true}"
+    rest:
+      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:true}"
+      write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:true}"
+    categories-update-scheduler:
+      enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
+      every-half-hour: [ ]
+      every-hour:
+        - "Electronics::Consumables"
+      every-half-day:
+        - "Electronics::Smartphones"
+        - "Electronics::Wearables"
+      every-day:
+        - "Electronics::Tablets"
+        - "Electronics::Laptops"
+        - "Electronics::Desktops"
+        - "Electronics::Audio-and-TV"
+      every-other-day:
+        - "Realty::Residential"
+      every-week:
+        - "Realty::Commercial"
+        - "Realty::Industrial"
+  item-domains:
+    rest:
+      read.enabled: "${ITEM_DOMAINS_REST_READ_ENABLED:true}"
+      write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:true}"
+
+jsoup.connect:
+  timeout: 5000 # millis
+  redirects: true
+  agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  referrer: "https://www.ecosia.org/"
+  headers:
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+    Accept-Encoding: "gzip, deflate, br"
+    Accept-Language: "en-US,en;q=0.9,pt;q=0.8"
+    Cache-Control: "max-age=0"
+    Sec-Fetch-Site: "none"
+    Sec-Fetch-User: "?1"
+    Upgrade-Insecure-Requests: "1"
