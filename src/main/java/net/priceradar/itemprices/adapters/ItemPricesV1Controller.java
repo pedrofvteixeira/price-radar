@@ -22,7 +22,6 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
-import static io.micronaut.http.MediaType.TEXT_PLAIN;
 import static lombok.AccessLevel.PROTECTED;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
@@ -56,7 +55,7 @@ public class ItemPricesV1Controller extends BaseV1Controller {
         return processReadResultList(() -> getService().findByItemId(itemId));
     }
 
-    @Post(value = "/", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
+    @Post(value = "/", produces = APPLICATION_JSON, consumes = APPLICATION_JSON)
     @Operation(summary = "Create item price", operationId = "create", tags = {"item-prices"})
     public MutableHttpResponse<?> create(@NonNull @Valid @Body final ItemPrice itemPrice) {
         return processWriteSingleResult(() -> getService().save(itemPrice));

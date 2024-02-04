@@ -3,6 +3,7 @@ micronaut:
     name: price-radar
   server:
     port: 8080
+    cors.enabled: true
   router:
     static-resources:
       swagger:

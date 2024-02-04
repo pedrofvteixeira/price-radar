@@ -2,10 +2,24 @@ version: '3.5'
 services:
 
   ################
-  # price radar app
+  # price-radar frontend
   ################
-  app-build:
-    container_name: price-radar-app
+  frontend:
+    container_name: frontend
+    image: node:7.7.2-alpine
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    networks:
+      - default
+
+  ################
+  # price radar backend
+  ################
+  backend:
+    container_name: backend
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
@@ -18,21 +32,7 @@ services:
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SCHEMA_REGISTRY: http://schema-registry:8081
-      POSTGRES_JDBC_URL: jdbc:postgresql://db:5432/price_radar
-    networks:
-      - default
-
-  app:
-    container_name: price-radar-app
-    image: price-radar_app:latest
-    ports:
-      - 8080:8080
-    depends_on:
-      - system-critical-deps
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      SCHEMA_REGISTRY: http://schema-registry:8081
-      POSTGRES_JDBC_URL: jdbc:postgresql://db:5432/price_radar
+      POSTGRES_JDBC_URL: jdbc:postgresql://postgres:5432/price_radar
     networks:
       - default
 
@@ -47,8 +47,11 @@ services:
       - kafka-setup
       - schema-registry
       - schema-registry-setup
-      - db
+      - postgres
 
+  ################
+  # all-in-one bootstrap of the app's required dependencies plus some extra ones, such as kafka-ui
+  ################
   all-deps:
     image: hello-world:latest
     depends_on:
@@ -62,7 +65,7 @@ services:
   # kafka's zookeeper
   ################
   zookeeper:
-    container_name: price-radar-zookeeper
+    container_name: zookeeper
     image: confluentinc/cp-zookeeper:7.2.2
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -76,7 +79,7 @@ services:
   # schema-registry
   ################
   schema-registry:
-    container_name: price-radar-schema-registry
+    container_name: schema-registry
     image: confluentinc/cp-schema-registry:7.2.2
     hostname: schema-registry
     depends_on:
@@ -87,7 +90,7 @@ services:
     environment:
       SCHEMA_REGISTRY_HOST_NAME: schema-registry
       SCHEMA_REGISTRY_KAFKASTORE_CONNECTION_URL: 'zookeeper:2181'
-      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'price-radar-kafka:29092'
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'kafka:29092'
       SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
     healthcheck:
       test: [ "CMD", "curl", "--output", "/dev/null", "--silent", "--head", "--fail", "http://schema-registry:8081/subjects" ]
@@ -102,7 +105,7 @@ services:
   # waits for schema-registry to be up, and then loads all schemas
   ################
   schema-registry-setup:
-    container_name: price-radar-schema-registry-setup
+    container_name: schema-registry-setup
     image: debian:bullseye-slim
     depends_on:
       schema-registry:
@@ -111,10 +114,10 @@ services:
       /bin/bash -c "
           apt-get update && 
           apt-get install -y jq curl && 
-          ./scripts/load_schema.sh price-radar-schema-registry:8081 item-register-command-value /schemas/item-register-command-value.json && 
-          ./scripts/load_schema.sh price-radar-schema-registry:8081 item-registered-event-value /schemas/item-registered-event-value.json && 
-          ./scripts/load_schema.sh price-radar-schema-registry:8081 item-price-update-event-key /schemas/item-price-update-event-key.json && 
-          ./scripts/load_schema.sh price-radar-schema-registry:8081 item-price-update-event-value /schemas/item-price-update-event-value.json
+          ./scripts/load_schema.sh schema-registry:8081 item-register-command-value /schemas/item-register-command-value.json && 
+          ./scripts/load_schema.sh schema-registry:8081 item-registered-event-value /schemas/item-registered-event-value.json && 
+          ./scripts/load_schema.sh schema-registry:8081 item-price-update-event-key /schemas/item-price-update-event-key.json && 
+          ./scripts/load_schema.sh schema-registry:8081 item-price-update-event-value /schemas/item-price-update-event-value.json
       "
     volumes:
       - ./schema-registry/:/scripts
@@ -126,7 +129,7 @@ services:
   # kafka
   ################
   kafka:
-    container_name: price-radar-kafka
+    container_name: kafka
     image: confluentinc/cp-kafka:7.2.2
     depends_on:
       - zookeeper
@@ -137,7 +140,7 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://price-radar-kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
@@ -154,14 +157,14 @@ services:
   # waits for kafka to be up, and then creates all topics
   ################
   kafka-setup:
-    container_name: price-radar-kafka-setup
+    container_name: kafka-setup
     image: confluentinc/cp-kafka:6.2.0
     hostname: kafka-setup
     command: "bash -c
           '
-              kafka-topics --create --if-not-exists --bootstrap-server price-radar-kafka:29092 --partitions 1 --replication-factor 1 --topic item-register-command
-           && kafka-topics --create --if-not-exists --bootstrap-server price-radar-kafka:29092 --partitions 1 --replication-factor 1 --topic item-registered-event
-           && kafka-topics --create --if-not-exists --bootstrap-server price-radar-kafka:29092 --partitions 1 --replication-factor 1 --topic item-price-update-event
+              kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-register-command
+           && kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-registered-event
+           && kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-price-update-event
         '"
     depends_on:
       kafka:
@@ -178,7 +181,7 @@ services:
   # kafka-ui
   ################
   kafka-ui:
-    container_name: price-radar-kafka-ui
+    container_name: kafka-ui
     image: provectuslabs/kafka-ui:latest
     ports:
       - 8083:8080
@@ -197,8 +200,8 @@ services:
   ################
   # database
   ################
-  db:
-    container_name: price-radar-db
+  postgres:
+    container_name: postgres
     image: postgres:15.3-alpine
     environment:
       POSTGRES_DB: price_radar
@@ -214,15 +217,15 @@ services:
   # one time only setup of database
   # waits for DB to be up, and then creates all tables and sample data
   ################
-  db-setup:
-    container_name: price-radar-db-setup
+  postgres-setup:
+    container_name: postgres-setup
     image: flyway/flyway:10.5-alpine
     command: -url=jdbc:postgresql://db -schemas=price_radar -user=postgres -password=secret -connectRetries=60 migrate
     volumes:
       - .:/flyway/sql
       - ./postgres-data:/var/lib/postgresql/data
     depends_on:
-      - db
+      - postgres
     networks:
       - default
 
@@ -230,7 +233,7 @@ services:
   # redis (fast distributed KV store)
   ################
   redis:
-    container_name: price-radar-redis
+    container_name: redis
     image: docker.io/bitnami/redis:7.0
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
@@ -246,7 +249,7 @@ services:
   # waits for redis to be up, and then creates sample records
   ################
   redis-setup:
-    container_name: price-radar-redis-setup
+    container_name: redis-setup
     image: docker.io/bitnami/redis:7.0
     environment:
       - ALLOW_EMPTY_PASSWORD=yes
@@ -261,7 +264,7 @@ services:
   # redis UI
   ################
   redis-commander:
-    container_name: price-radar-redis-commander
+    container_name: redis-commander
     hostname: redis-commander
     image: rediscommander/redis-commander:latest
     restart: always

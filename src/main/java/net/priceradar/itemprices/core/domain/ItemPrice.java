@@ -30,26 +30,29 @@ import java.util.UUID;
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class ItemPrice {
 
-  @EmbeddedId Id id;
+    @EmbeddedId
+    Id id;
 
-  @Schema(example = "187500.00", description = "price in EUR")
-  @PositiveOrZero
-  BigDecimal priceInEur;
+    @Schema(example = "187500.00", description = "price in EUR")
+    @PositiveOrZero
+    BigDecimal priceInEur;
 
-  @Nullable
-  @TypeDef(type = DataType.JSON)
-  @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
-  Map<String, String> metadata;
+    @Nullable
+    @TypeDef(type = DataType.JSON)
+    @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
+    Map<String, String> metadata;
 
-  @Data
-  @Embeddable
-  @AllArgsConstructor
-  public static class Id implements Serializable {
+    @Data
+    @Embeddable
+    @AllArgsConstructor
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public static class Id implements Serializable {
 
-    @MappedProperty("item_id") UUID itemId;
+        @MappedProperty("item_id")
+        UUID itemId;
 
-    @Schema(example = "2024-01-21T16:32:28.372Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
-    @MappedProperty("created_at")
-    Instant createdAt;
-  }
+        @Schema(example = "2024-01-21T16:32:28.372Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
+        @MappedProperty("created_at")
+        Instant createdAt;
+    }
 }
