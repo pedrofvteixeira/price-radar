@@ -2,7 +2,6 @@ package net.priceradar.items.ports.outbound;
 
 import io.micronaut.configuration.kafka.annotation.KafkaClient;
 import io.micronaut.configuration.kafka.annotation.Topic;
-import io.micronaut.context.annotation.Requires;
 import jakarta.annotation.Nullable;
 import lombok.NonNull;
 import net.priceradar.*;
@@ -13,10 +12,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import static java.time.Instant.now;
-import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @KafkaClient("item-registered-event-producer-v1")
-@Requires(property = "features.items.kafka.registered.enabled", value = TRUE)
 public interface ItemRegisteredEventProducer {
 
     @Topic("item-registered-event")

@@ -27,4 +27,4 @@ RUN export NODE_OPTIONS=--openssl-legacy-provider
 EXPOSE 3000
 
 # Run the application
-CMD ["npm", "start"]
+CMD ["npm", "run", "start"]

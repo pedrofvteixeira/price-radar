@@ -76,7 +76,6 @@ dependencies {
     implementation "io.micronaut.kafka:micronaut-kafka"
     implementation "io.micronaut:micronaut-management"
     implementation "io.micronaut:micronaut-runtime"
-    implementation "io.micronaut.redis:micronaut-redis-lettuce"
     implementation "io.micronaut.validation:micronaut-validation"
     implementation "io.swagger.core.v3:swagger-annotations"
     implementation "javax.persistence:javax.persistence-api:$persistenceApiVersion"

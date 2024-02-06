@@ -50,14 +50,6 @@ flyway:
       locations:
         - classpath:db/migration
 
-#redis:
-#  uri: ${REDIS_URI:`redis://localhost:6379`}
-#  caches:
-#    distributed:
-#      expire-after-write: 6h
-#      key-serializer: io.micronaut.jackson.serialize.JacksonObjectSerializer
-#      value-serializer: io.micronaut.jackson.serialize.JacksonObjectSerializer
-
 kafka:
   health.enabled: false
   bootstrap.servers: ${KAFKA_BOOTSTRAP_SERVERS:`localhost:9092`}
@@ -90,34 +82,34 @@ kafka:
 
 features:
   admin:
-    evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:true}"
+    evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:false}"
   categories:
     rest:
-      read.enabled: "${CATEGORIES_REST_READ_ENABLED:true}"
-      write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:true}"
-      delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:true}"
+      read.enabled: "${CATEGORIES_REST_READ_ENABLED:false}"
+      write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:false}"
+      delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:false}"
   domains:
     rest:
-      read.enabled: "${DOMAINS_REST_READ_ENABLED:true}"
-      write.enabled: "${DOMAINS_REST_WRITE_ENABLED:true}"
-      delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:true}"
+      read.enabled: "${DOMAINS_REST_READ_ENABLED:false}"
+      write.enabled: "${DOMAINS_REST_WRITE_ENABLED:false}"
+      delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:false}"
   items:
     kafka:
-      register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:true}"
-      registered.enabled: "${ITEM_KAFKA_REGISTERED_ENABLED:true}"
+      register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEMS_REST_READ_ENABLED:true}"
-      write.enabled: "${ITEMS_REST_WRITE_ENABLED:true}"
-      delete.enabled: "${ITEMS_REST_DELETE_ENABLED:true}"
+      read.enabled: "${ITEMS_REST_READ_ENABLED:false}"
+      write.enabled: "${ITEMS_REST_WRITE_ENABLED:false}"
+      register.enabled: "${ITEMS_REST_REGISTER_ENABLED:false}"
+      delete.enabled: "${ITEMS_REST_DELETE_ENABLED:false}"
   item-prices:
     kafka:
-      update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:true}"
+      update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:true}"
-      write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:true}"
-      delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:true}"
+      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:false}"
+      write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:false}"
+      delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:false}"
     categories-update-scheduler:
-      enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
+      enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:false}"
       every-half-hour: [ ]
       every-hour:
         - "Electronics::Consumables"
@@ -136,9 +128,9 @@ features:
         - "Realty::Industrial"
   item-domains:
     rest:
-      read.enabled: "${ITEM_DOMAINS_REST_READ_ENABLED:true}"
-      write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:true}"
-      delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:true}"
+      read.enabled: "${ITEM_DOMAINS_REST_READ_ENABLED:false}"
+      write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:false}"
+      delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:false}"
 
 jsoup.connect:
   timeout: 5000 # millis

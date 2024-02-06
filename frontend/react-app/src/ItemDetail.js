@@ -11,7 +11,7 @@ const ItemDetail = () => {
   const { id } = useParams();
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/api/v1/items/${id}`)
+    axios.get(`${process.env.REACT_APP_BACKEND_SERVER}/api/v1/items/${id}`)
       .then(response => setItemDetails(response.data))
       .catch(error => console.error('There was an error fetching the item details:', error));
   }, [id]);
@@ -26,7 +26,7 @@ const ItemDetail = () => {
     labels: itemDetails.prices.map(price => new Date(price.id.created_at * 1000).toLocaleDateString()),
     datasets: [{
       label: 'Price History',
-      data: itemDetails.prices.map(price => price.price_in_eur),
+      data: itemDetails.prices.sort((a, b) => a.id.created_at - b.id.created_at).map(price => price.price_in_eur),
       fill: false,
       borderColor: 'rgb(75, 192, 192)',
       tension: 0.1

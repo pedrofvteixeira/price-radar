@@ -45,6 +45,9 @@ public class ItemsV1Controller extends BaseV1Controller {
     @Property(name = "features.items.rest.write.enabled", defaultValue = TRUE)
     private boolean writeEnabled;
 
+    @Property(name = "features.items.rest.register.enabled", defaultValue = TRUE)
+    private boolean registerEnabled;
+
     @Property(name = "features.items.rest.delete.enabled", defaultValue = TRUE)
     private boolean deleteEnabled;
 
@@ -63,7 +66,7 @@ public class ItemsV1Controller extends BaseV1Controller {
     @Post(value = "/register", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Register item", operationId = "register", tags = {"items"})
     public MutableHttpResponse<Object> register(@NonNull @Valid @Body final ItemRegisterRequest item) {
-        if (!isReadEnabled()) {
+        if (!isRegisterEnabled()) {
             return notAllowed();
         }
         try {

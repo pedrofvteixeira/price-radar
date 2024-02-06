@@ -7,7 +7,8 @@ const ItemList = () => {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:8080/api/v1/items')
+    console.log(process.env)
+    axios.get(`${process.env.REACT_APP_BACKEND_SERVER}/api/v1/items`)
       .then(response => setItems(response.data))
       .catch(error => console.error('There was an error fetching the items:', error));
   }, []);
