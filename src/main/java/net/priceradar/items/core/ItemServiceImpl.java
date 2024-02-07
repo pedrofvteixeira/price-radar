@@ -18,7 +18,6 @@ import net.priceradar.itemprices.core.domain.ItemPrice;
 import net.priceradar.itemprices.ports.outbound.ItemPricesRepository;
 import net.priceradar.items.core.domain.Item;
 import net.priceradar.items.ports.inbound.ItemService;
-import net.priceradar.items.ports.outbound.ItemRegisteredEventProducer;
 import net.priceradar.items.ports.outbound.ItemRepository;
 
 import java.net.URI;
@@ -42,7 +41,7 @@ public class ItemServiceImpl implements ItemService {
     private final DomainRepository domainRepository;
     private final CategoryRepository categoryRepository;
     private final DomainPriceService domainPriceService;
-    private final ItemRegisteredEventProducer itemRegisteredProducer;
+    // private final ItemRegisteredEventProducer itemRegisteredProducer; TODO reinstate kafka
     private final ItemDomainsRepository itemDomainRepository;
     private final ItemPricesRepository itemPricesRepository;
 
@@ -55,14 +54,17 @@ public class ItemServiceImpl implements ItemService {
             // item already exists ?
             if (itemDomain.isPresent()) {
                 var itemId = itemDomain.get().getId().getItemId();
-                return itemRegisteredProducer.produce(uri, itemId, Map.of("item_id", itemId.toString()), onCreate("item already exists"));
+                // return itemRegisteredProducer.produce(uri, itemId, Map.of("item_id", itemId.toString()), onCreate("item already exists")); TODO reinstate kafka
+                return itemId; // TODO remove in favor of kafka
             }
 
             // new item
             var category = getCategory(group, subgroup);
             var domain = getDomain(uri);
             var newItem = itemRepository.save(buildItem(url, category, domain));
-            return itemRegisteredProducer.produce(newItem);
+            return newItem.getId();
+            // return itemRegisteredProducer.produce(newItem); TODO reinstate kafka
+
         } catch (Exception ex) {
             throw onCreate(format("error registering [uri=%s][group=%s][subgroup=%s][metadata=%s]", uri, group, subgroup, metadata), ex);
         }

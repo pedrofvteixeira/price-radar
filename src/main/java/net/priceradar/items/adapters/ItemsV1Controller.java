@@ -18,7 +18,6 @@ import net.priceradar.common.BaseV1Controller;
 import net.priceradar.common.Constants;
 import net.priceradar.items.core.domain.Item;
 import net.priceradar.items.ports.inbound.ItemService;
-import net.priceradar.items.ports.outbound.ItemRegisterCommandProducer;
 
 import java.util.UUID;
 
@@ -37,7 +36,7 @@ import static org.apache.commons.lang3.BooleanUtils.TRUE;
 public class ItemsV1Controller extends BaseV1Controller {
 
     private final ItemService service;
-    private final ItemRegisterCommandProducer producer;
+    // private final ItemRegisterCommandProducer producer; TODO reinstate kafka
 
     @Property(name = "features.items.rest.read.enabled", defaultValue = TRUE)
     private boolean readEnabled;
@@ -70,8 +69,9 @@ public class ItemsV1Controller extends BaseV1Controller {
             return notAllowed();
         }
         try {
-            var result = getProducer().produce(item.uri(), item.group(), item.subgroup(), item.additionalProperties());
-            return result!=null ? accepted(result.getUri()):notModified();
+            // var result = getProducer().produce(item.uri(), item.group(), item.subgroup(), item.additionalProperties()); // TODO reinstate kakfa
+            var result = getService().register(item.uri(), item.group(), item.subgroup(), item.additionalProperties()); // TODO remove in favor of kafka
+            return result!=null ? accepted(item.uri()):notModified();
         } catch (Exception ex) {
             return serverError(ex.getMessage());
         }

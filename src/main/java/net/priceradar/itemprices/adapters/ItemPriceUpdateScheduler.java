@@ -10,13 +10,15 @@ import lombok.extern.slf4j.Slf4j;
 import net.priceradar.PriceRadarException;
 import net.priceradar.categories.core.domain.Category;
 import net.priceradar.categories.ports.inbound.CategoryService;
+import net.priceradar.itemprices.core.domain.ItemPrice;
 import net.priceradar.itemprices.ports.inbound.ItemPricesService;
-import net.priceradar.itemprices.ports.outbound.ItemPriceUpdateEventProducer;
 import net.priceradar.items.ports.inbound.ItemService;
 
 import java.util.List;
+import java.util.Map;
 
 import static java.lang.String.format;
+import static java.time.Instant.now;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @Slf4j
@@ -31,7 +33,7 @@ public class ItemPriceUpdateScheduler {
     private final CategoryService categoryService;
     private final ItemService itemService;
     private final ItemPricesService itemPricesService;
-    private final ItemPriceUpdateEventProducer itemPriceUpdateEventProducer;
+    // private final ItemPriceUpdateEventProducer itemPriceUpdateEventProducer;
 
     @Scheduled(cron = /* every half hour */ "*/30 * * * *")
     void triggerEveryHalfHour(@Property(name = BASE_KEY + ".every-half-hour") @NonNull List<String> categories) {
@@ -85,7 +87,13 @@ public class ItemPriceUpdateScheduler {
         items.forEach(item ->
                 item.getDomains().forEach(domain -> { // TODO produce price-change-event
                     var itemPrice = itemPricesService.fetchNewPriceForItemInDomain(item, domain.getId().getDomainId());
-                    itemPrice.ifPresent(price -> itemPriceUpdateEventProducer.produce(itemPrice.get()));
+                    // itemPrice.ifPresent(price -> itemPriceUpdateEventProducer.produce(itemPrice.get())); TODO reinstate kafka
+
+                    itemPrice.ifPresent(price -> { // TODO remove in favour of kafka
+                        var id = itemPricesService.update(
+                                new ItemPrice(new ItemPrice.Id(item.getId(), now()), price.getPriceInEur(), Map.of()));
+                        log.info("updated item price {}", id);
+                    });
                 })
         );
     }
