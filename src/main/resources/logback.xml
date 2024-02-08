@@ -1,22 +1,24 @@
 <configuration debug="false">
 
-  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-    <withJansi>false</withJansi>
-    <encoder>
-      <pattern>%cyan(%d{HH:mm:ss.SSS}) %cyan([%thread]) %highlight(%-5level) %magenta(%logger{36}) - %msg%n</pattern>
-    </encoder>
-  </appender>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <withJansi>false</withJansi>
+        <encoder>
+            <pattern>%cyan(%d{HH:mm:ss.SSS}) %cyan([%thread]) %highlight(%-5level) %magenta(%logger{36}) - %msg%n
+            </pattern>
+        </encoder>
+    </appender>
 
-  <logger name="net.priceradar" level="DEBUG"/>
+    <logger name="net.priceradar" level="DEBUG"/>
 
-  <logger name="io.micronaut.flyway" level="INFO"/>
+    <logger name="io.micronaut.flyway" level="INFO"/>
+    <logger name="io.micronaut.data" level="DEBUG"/>
 
-  <!-- known noisy loggers -->
-  <Logger name="org.apache.zookeeper" level="WARN"/>
-  <Logger name="org.apache.kafka.clients" level="WARN"/>
-  <Logger name="org.apache.kafka.common" level="WARN"/>
+    <!-- known noisy loggers -->
+    <Logger name="org.apache.zookeeper" level="WARN"/>
+    <Logger name="org.apache.kafka.clients" level="WARN"/>
+    <Logger name="org.apache.kafka.common" level="WARN"/>
 
-  <root level="info">
-    <appender-ref ref="STDOUT"/>
-  </root>
+    <root level="debug">
+        <appender-ref ref="STDOUT"/>
+    </root>
 </configuration>

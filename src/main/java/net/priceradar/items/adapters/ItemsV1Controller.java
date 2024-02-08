@@ -6,8 +6,10 @@ import io.micronaut.http.MutableHttpResponse;
 import io.micronaut.http.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.annotation.Nullable;
 import jakarta.inject.Singleton;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static io.micronaut.http.MediaType.TEXT_PLAIN;
 import static lombok.AccessLevel.PROTECTED;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
+import static org.apache.commons.lang3.ObjectUtils.isNotEmpty;
 
 @Slf4j
 @Singleton
@@ -52,8 +55,18 @@ public class ItemsV1Controller extends BaseV1Controller {
 
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all items", operationId = "getAll", tags = {"items"})
-    public MutableHttpResponse<?> getAll() {
-        return processReadResultList(() -> getService().findAll());
+    public MutableHttpResponse<?> getAll(@Nullable @Parameter(required = false) @QueryValue("group") String group,
+                                         @Nullable @Parameter(required = false) @QueryValue("subgroup") String subgroup,
+                                         @Nullable @Parameter(required = false) @PositiveOrZero @QueryValue("categoryId") Integer categoryId) {
+        if (categoryId!=null) {
+            return processReadResultList(() -> getService().findByCategoryId(categoryId));
+        } else if (isNotEmpty(group) && isNotEmpty(subgroup)) {
+            return processReadResultList(() -> getService().findByGroupAndSubgroup(group, subgroup));
+        } else if (isNotEmpty(group)) {
+            return processReadResultList(() -> getService().findByGroup(group));
+        } else {
+            return processReadResultList(() -> getService().findAll());
+        }
     }
 
     @Get(value = "/{id}", produces = APPLICATION_JSON)

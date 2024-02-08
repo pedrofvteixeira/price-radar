@@ -14,6 +14,23 @@
     text-transform: uppercase;
 }
 
+select {
+  padding: 10px;
+  margin: 10px;
+  border-radius: 15px;
+  border: 1px solid #fe8637;
+  background-color: #fe8637;
+  color: white;
+  font-size: 0.8em;
+  text-transform: uppercase
+}
+
+.dropdowns-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 0;
+}
+
 .price {
     display: flex;
     color: #008080;
@@ -27,7 +44,7 @@
     font-size: 0.6em; /* Smaller font size for the footnote */
     color: #666; /* Lighter color for less emphasis */
 }
-  
+
 
 .item {
     border: 1px solid #ddd;

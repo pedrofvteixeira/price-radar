@@ -97,9 +97,9 @@ features:
     kafka:
       register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEMS_REST_READ_ENABLED:false}"
-      write.enabled: "${ITEMS_REST_WRITE_ENABLED:false}"
-      register.enabled: "${ITEMS_REST_REGISTER_ENABLED:false}"
+      read.enabled: "${ITEMS_REST_READ_ENABLED:true}"
+      write.enabled: "${ITEMS_REST_WRITE_ENABLED:true}"
+      register.enabled: "${ITEMS_REST_REGISTER_ENABLED:true}"
       delete.enabled: "${ITEMS_REST_DELETE_ENABLED:false}"
   item-prices:
     kafka:

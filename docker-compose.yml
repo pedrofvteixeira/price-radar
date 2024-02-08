@@ -6,7 +6,7 @@ services:
   ################
   frontend:
     container_name: frontend
-    image: node:7.7.2-alpine
+    image: price-radar-frontend:${VERSION}
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -22,6 +22,7 @@ services:
   ################
   backend:
     container_name: backend
+    image: price-radar-backend:${VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
@@ -47,6 +48,7 @@ services:
 
   backend-agent:
     container_name: backend-agent
+    image: price-radar-backend-agent:${VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
@@ -68,6 +70,7 @@ services:
 
   backend-admin:
     container_name: backend-admin
+    image: price-radar-backend-admin:${VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile

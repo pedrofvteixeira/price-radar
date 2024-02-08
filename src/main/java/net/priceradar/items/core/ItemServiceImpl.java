@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.priceradar.categories.core.domain.Category;
 import net.priceradar.categories.ports.outbound.CategoryRepository;
-import net.priceradar.common.WebUtils;
+import net.priceradar.common.Utils;
 import net.priceradar.domains.core.domain.Domain;
 import net.priceradar.domains.ports.inbound.DomainPriceService;
 import net.priceradar.domains.ports.outbound.DomainRepository;
@@ -48,7 +48,7 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public UUID register(@NonNull URI uri, @NonNull String group, @NonNull String subgroup, @NonNull Map<String, String> metadata) {
         try {
-            var url = WebUtils.getStringUrl(uri);
+            var url = Utils.getStringUrl(uri);
             var itemDomain = itemDomainRepository.findByUri(url);
 
             // item already exists ?
@@ -83,6 +83,22 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public List<Item> findByCategoryId(@NonNull Integer id) {
         return getItemRepository().findByCategoryId(id);
+    }
+
+    @Override
+    public List<Item> findByGroup(@NonNull String group) {
+        if (Utils.containsSqlReservedKeywords(group)) {
+            throw onRead(String.format("'%s' contains SQL reserved keyword", group), null);
+        }
+        return getItemRepository().findByGroup(group);
+    }
+
+    @Override
+    public List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup) {
+        if (Utils.containsSqlReservedKeywords(group) || Utils.containsSqlReservedKeywords(subgroup)) {
+            throw onRead(String.format("one-of '%s', '%s' contains SQL reserved keyword", group, subgroup), null);
+        }
+        return getItemRepository().findByGroupAndSubgroup(group, subgroup);
     }
 
     @Override
@@ -162,7 +178,7 @@ public class ItemServiceImpl implements ItemService {
 
     private Domain getDomain(@NonNull URI uri) {
         try {
-            String host = WebUtils.parseHostFromUrl(uri.toURL());
+            String host = Utils.parseHostFromUrl(uri.toURL());
             return getDomainRepository().findById(host).orElseThrow(() -> onRead(format("No domain found for %s", host)));
         } catch (Exception ex) {
             log.error("", ex);
