@@ -11,14 +11,14 @@
     <logger name="net.priceradar" level="DEBUG"/>
 
     <logger name="io.micronaut.flyway" level="INFO"/>
-    <logger name="io.micronaut.data" level="DEBUG"/>
+    <logger name="io.micronaut.data" level="INFO"/>
 
     <!-- known noisy loggers -->
     <Logger name="org.apache.zookeeper" level="WARN"/>
     <Logger name="org.apache.kafka.clients" level="WARN"/>
     <Logger name="org.apache.kafka.common" level="WARN"/>
 
-    <root level="debug">
+    <root level="info">
         <appender-ref ref="STDOUT"/>
     </root>
 </configuration>

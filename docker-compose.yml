@@ -5,15 +5,15 @@ services:
   # price-radar frontend
   ################
   frontend:
-    container_name: frontend
-    image: price-radar-frontend:${VERSION}
+    container_name: ${APP_PREFIX}-frontend
+    image: ${APP_PREFIX}-frontend:${APP_VERSION}
     build:
       context: .
       dockerfile: frontend/Dockerfile
     ports:
-      - 3000:3000
+      - ${FRONTEND_PORT}:3000
     environment:
-      REACT_APP_BACKEND_SERVER: http://127.0.0.1:8080
+      REACT_APP_BACKEND_SERVER: http://${BACKEND_HOST}:${BACKEND_PORT}
     networks:
       - default
 
@@ -21,21 +21,21 @@ services:
   # price radar backend(s)
   ################
   backend:
-    container_name: backend
-    image: price-radar-backend:${VERSION}
+    container_name: ${APP_PREFIX}-backend
+    image: ${APP_PREFIX}-backend:${APP_VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
       args:
-        VERSION: 0.1.0-SNAPSHOT
+        VERSION: ${APP_VERSION}
     ports:
-      - 8080:8080
+      - ${BACKEND_PORT}:8080
     depends_on:
-      - system-critical-deps
+      - dependencies
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      SCHEMA_REGISTRY: http://schema-registry:8081
-      POSTGRES_JDBC_URL: jdbc:postgresql://postgres:5432/price_radar
+      KAFKA_BOOTSTRAP_SERVERS: ${APP_PREFIX}-kafka:29092
+      SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
+      POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
       CATEGORIES_REST_READ_ENABLED: "true"
       DOMAINS_REST_READ_ENABLED: "true"
       ITEM_KAFKA_REGISTER_ENABLED: "false" # short-term kafka removal to lower footprint
@@ -47,21 +47,21 @@ services:
       - default
 
   backend-agent:
-    container_name: backend-agent
-    image: price-radar-backend-agent:${VERSION}
+    container_name: ${APP_PREFIX}-backend-agent
+    image: ${APP_PREFIX}-backend-agent:${APP_VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
       args:
-        VERSION: 0.1.0-SNAPSHOT
+        VERSION: ${APP_VERSION}
     ports:
-      - 8088:8080
+      - ${BACKEND_AGENT_PORT}:8080
     depends_on:
-      - system-critical-deps
+      - dependencies
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      SCHEMA_REGISTRY: http://schema-registry:8081
-      POSTGRES_JDBC_URL: jdbc:postgresql://postgres:5432/price_radar
+      KAFKA_BOOTSTRAP_SERVERS: ${APP_PREFIX}-kafka:29092
+      SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
+      POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
       ITEM_KAFKA_REGISTER_ENABLED: "false" # short-term kafka removal to lower footprint
       ITEM_PRICE_UPDATE_CONSUMER_ENABLED: "false" # short-term kafka removal to lower footprint
       ITEM_PRICES_UPDATE_SCHEDULER_ENABLED: "true"
@@ -69,21 +69,21 @@ services:
       - default
 
   backend-admin:
-    container_name: backend-admin
-    image: price-radar-backend-admin:${VERSION}
+    container_name: ${APP_PREFIX}-backend-admin
+    image: ${APP_PREFIX}-backend-admin:${APP_VERSION}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
       args:
-        VERSION: 0.1.0-SNAPSHOT
+        VERSION: ${APP_VERSION}
     ports:
-      - 8090:8080
+      - ${BACKEND_ADMIN_PORT}:8080
     depends_on:
-      - system-critical-deps
+      - dependencies
     environment:
-      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      SCHEMA_REGISTRY: http://schema-registry:8081
-      POSTGRES_JDBC_URL: jdbc:postgresql://postgres:5432/price_radar
+      KAFKA_BOOTSTRAP_SERVERS: ${APP_PREFIX}-kafka:29092
+      SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
+      POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
       ADMIN_INVALIDATE_CACHES_ENABLED: "true"
       CATEGORIES_REST_READ_ENABLED: "true"
       CATEGORIES_REST_WRITE_ENABLED: "true"
@@ -108,7 +108,7 @@ services:
   ################
   # all-in-one bootstrap of the app's required dependencies
   ################
-  system-critical-deps:
+  dependencies:
     image: hello-world:latest
     depends_on:
       # short-term kafka removal to lower footprint
@@ -120,22 +120,10 @@ services:
       - postgres
 
   ################
-  # all-in-one bootstrap of the app's required dependencies plus some extra ones, such as kafka-ui
-  ################
-  all-deps:
-    image: hello-world:latest
-    depends_on:
-      - system-critical-deps
-      - kafka-ui
-      - redis
-      - redis-setup
-      - redis-commander
-
-  ################
   # kafka's zookeeper
   ################
   zookeeper:
-    container_name: zookeeper
+    container_name: ${APP_PREFIX}-zookeeper
     image: confluentinc/cp-zookeeper:7.2.2
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -149,7 +137,7 @@ services:
   # schema-registry
   ################
   schema-registry:
-    container_name: schema-registry
+    container_name: ${APP_PREFIX}-schema-registry
     image: confluentinc/cp-schema-registry:7.2.2
     hostname: schema-registry
     depends_on:
@@ -158,7 +146,7 @@ services:
     ports:
       - 8081:8081
     environment:
-      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_HOST_NAME: ${APP_PREFIX}-schema-registry
       SCHEMA_REGISTRY_KAFKASTORE_CONNECTION_URL: 'zookeeper:2181'
       SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: 'kafka:29092'
       SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
@@ -175,7 +163,7 @@ services:
   # waits for schema-registry to be up, and then loads all schemas
   ################
   schema-registry-setup:
-    container_name: schema-registry-setup
+    container_name: ${APP_PREFIX}-schema-registry-setup
     image: debian:bullseye-slim
     depends_on:
       schema-registry:
@@ -184,10 +172,10 @@ services:
       /bin/bash -c "
           apt-get update && 
           apt-get install -y jq curl && 
-          ./scripts/load_schema.sh schema-registry:8081 item-register-command-value /schemas/item-register-command-value.json && 
-          ./scripts/load_schema.sh schema-registry:8081 item-registered-event-value /schemas/item-registered-event-value.json && 
-          ./scripts/load_schema.sh schema-registry:8081 item-price-update-event-key /schemas/item-price-update-event-key.json && 
-          ./scripts/load_schema.sh schema-registry:8081 item-price-update-event-value /schemas/item-price-update-event-value.json
+          ./scripts/load_schema.sh ${APP_PREFIX}-schema-registry:8081 item-register-command-value /schemas/item-register-command-value.json && 
+          ./scripts/load_schema.sh ${APP_PREFIX}-schema-registry:8081 item-registered-event-value /schemas/item-registered-event-value.json && 
+          ./scripts/load_schema.sh ${APP_PREFIX}-schema-registry:8081 item-price-update-event-key /schemas/item-price-update-event-key.json && 
+          ./scripts/load_schema.sh ${APP_PREFIX}-schema-registry:8081 item-price-update-event-value /schemas/item-price-update-event-value.json
       "
     volumes:
       - ./schema-registry/:/scripts
@@ -199,7 +187,7 @@ services:
   # kafka
   ################
   kafka:
-    container_name: kafka
+    container_name: ${APP_PREFIX}-kafka
     image: confluentinc/cp-kafka:7.2.2
     depends_on:
       - zookeeper
@@ -209,8 +197,8 @@ services:
     restart: on-failure
     environment:
       KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_ZOOKEEPER_CONNECT: ${APP_PREFIX}-zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://${APP_PREFIX}-kafka:29092,PLAINTEXT_HOST://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
@@ -227,14 +215,14 @@ services:
   # waits for kafka to be up, and then creates all topics
   ################
   kafka-setup:
-    container_name: kafka-setup
+    container_name: ${APP_PREFIX}-kafka-setup
     image: confluentinc/cp-kafka:6.2.0
     hostname: kafka-setup
     command: "bash -c
           '
-              kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-register-command
-           && kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-registered-event
-           && kafka-topics --create --if-not-exists --bootstrap-server kafka:29092 --partitions 1 --replication-factor 1 --topic item-price-update-event
+              kafka-topics --create --if-not-exists --bootstrap-server ${APP_PREFIX}-kafka:29092 --partitions 1 --replication-factor 1 --topic item-register-command
+           && kafka-topics --create --if-not-exists --bootstrap-server ${APP_PREFIX}-kafka:29092 --partitions 1 --replication-factor 1 --topic item-registered-event
+           && kafka-topics --create --if-not-exists --bootstrap-server ${APP_PREFIX}-kafka:29092 --partitions 1 --replication-factor 1 --topic item-price-update-event
         '"
     depends_on:
       kafka:
@@ -251,7 +239,7 @@ services:
   # kafka-ui
   ################
   kafka-ui:
-    container_name: kafka-ui
+    container_name: ${APP_PREFIX}-kafka-ui
     image: provectuslabs/kafka-ui:latest
     ports:
       - 8083:8080
@@ -261,9 +249,9 @@ services:
     environment:
       DYNAMIC_CONFIG_ENABLED: 'true'
       KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${APP_PREFIX}-kafka:29092
       KAFKA_CLUSTERS_0_METRICS_PORT: 9997
-      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8081
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://${APP_PREFIX}-schema-registry:8081
     networks:
       - default
 
@@ -271,7 +259,7 @@ services:
   # database
   ################
   postgres:
-    container_name: postgres
+    container_name: ${APP_PREFIX}-postgres
     image: postgres:15.3-alpine
     environment:
       POSTGRES_DB: price_radar
@@ -279,71 +267,7 @@ services:
       POSTGRES_PASSWORD: secret
       TZ: UTC
     ports:
-      - 5432:5432
-    networks:
-      - default
-
-  ################
-  # one time only setup of database
-  # waits for DB to be up, and then creates all tables and sample data
-  ################
-  postgres-setup:
-    container_name: postgres-setup
-    image: flyway/flyway:10.5-alpine
-    command: -url=jdbc:postgresql://db -schemas=price_radar -user=postgres -password=secret -connectRetries=60 migrate
-    volumes:
-      - .:/flyway/sql
-      - ./postgres-data:/var/lib/postgresql/data
-    depends_on:
-      - postgres
-    networks:
-      - default
-
-  ################
-  # redis (fast distributed KV store)
-  ################
-  redis:
-    container_name: redis
-    image: docker.io/bitnami/redis:7.0
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-    ports:
-      - 6379:6379
-    volumes:
-      - redis_data:/bitnami/redis/data
-    networks:
-      - default
-
-  ################
-  # one time only setup of redis
-  # waits for redis to be up, and then creates sample records
-  ################
-  redis-setup:
-    container_name: redis-setup
-    image: docker.io/bitnami/redis:7.0
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
-    depends_on:
-      - redis
-    volumes:
-      - ./ci/local/redis/:/mnt/
-    networks:
-      - default
-
-  ################
-  # redis UI
-  ################
-  redis-commander:
-    container_name: redis-commander
-    hostname: redis-commander
-    image: rediscommander/redis-commander:latest
-    restart: always
-    depends_on:
-      - redis-setup
-    environment:
-      - REDIS_HOSTS=local:redis:6379
-    ports:
-      - 8089:8081
+      - ${DB_PORT}:5432
     networks:
       - default
 
