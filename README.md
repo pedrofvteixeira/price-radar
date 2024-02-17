@@ -7,10 +7,6 @@ https://netflixtechblog.com/ready-for-changes-with-hexagonal-architecture-b315ec
 
 ![hex_arch.png](readme/hex_arch.png)
 
-## Open API spec
-
-[price-radar-api-0_1_0.yml](openapi/price-radar-api-0_1_0.yml)
-
 ## Installation
 
 ### IntellIJ pluguins

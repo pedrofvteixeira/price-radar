@@ -1,5 +1,6 @@
 package net.priceradar.items.ports.outbound;
 
+import io.micronaut.cache.annotation.CacheInvalidate;
 import io.micronaut.data.annotation.Join;
 import io.micronaut.data.annotation.Query;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
@@ -16,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ExcludeFromJacocoGeneratedCoverage
-@JdbcRepository(value = "pg-connection", dialect = Dialect.POSTGRES)
+@JdbcRepository(dataSource = "pg", dialect = Dialect.POSTGRES)
 public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<Item, UUID> {
 
     @Join(value = "category")
@@ -107,6 +108,7 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Transactional
     void deleteById(@NonNull UUID id);
 
+    @CacheInvalidate
     default void cacheEvict(@NonNull String key) {
     }
 

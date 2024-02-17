@@ -17,7 +17,6 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.priceradar.PriceRadarException;
 import net.priceradar.common.BaseV1Controller;
-import net.priceradar.common.Constants;
 import net.priceradar.items.core.domain.Item;
 import net.priceradar.items.ports.inbound.ItemService;
 
@@ -27,6 +26,7 @@ import static io.micronaut.http.HttpResponse.*;
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static io.micronaut.http.MediaType.TEXT_PLAIN;
 import static lombok.AccessLevel.PROTECTED;
+import static net.priceradar.common.Utils.JSON_MAPPER;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 import static org.apache.commons.lang3.ObjectUtils.isNotEmpty;
 
@@ -110,7 +110,7 @@ public class ItemsV1Controller extends BaseV1Controller {
 
     private Item from(UUID id, @NonNull final String json) {
         try {
-            Item item = Constants.JSON_MAPPER.readValue(json, Item.class);
+            Item item = JSON_MAPPER.readValue(json, Item.class);
             item.setId(id);
             return item;
         } catch (JsonProcessingException ex) {

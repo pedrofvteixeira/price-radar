@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.priceradar.PriceRadarException;
 import net.priceradar.common.BaseV1Controller;
-import net.priceradar.common.Constants;
 import net.priceradar.itemprices.core.domain.ItemPrice;
 import net.priceradar.itemprices.ports.inbound.ItemPricesService;
 
@@ -23,6 +22,7 @@ import java.util.UUID;
 
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static lombok.AccessLevel.PROTECTED;
+import static net.priceradar.common.Utils.JSON_MAPPER;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @Singleton
@@ -78,7 +78,7 @@ public class ItemPricesV1Controller extends BaseV1Controller {
 
     private ItemPrice from(UUID itemId, Instant createdAt, @NonNull final String json) {
         try {
-            ItemPrice itemPrice = Constants.JSON_MAPPER.readValue(json, ItemPrice.class);
+            ItemPrice itemPrice = JSON_MAPPER.readValue(json, ItemPrice.class);
             itemPrice.setId(new ItemPrice.Id(itemId, createdAt));
             return itemPrice;
         } catch (JsonProcessingException ex) {

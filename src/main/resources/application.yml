@@ -22,7 +22,7 @@ micronaut:
       maximum-size: 50
 
 datasources:
-  pg-connection:
+  pg:
     dialect: POSTGRES
     url: ${POSTGRES_JDBC_URL:`jdbc:postgresql://127.0.0.1:5432/price_radar`}
     driverClassName: org.postgresql.Driver
@@ -42,7 +42,7 @@ datasources:
 
 flyway:
   datasources:
-    pg-connection:
+    pg:
       enabled: true
       clean-schema: false
       schema: price_radar
@@ -105,11 +105,13 @@ features:
     kafka:
       update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:false}"
+      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:true}"
       write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:false}"
       delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:false}"
     categories-update-scheduler:
-      enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:false}"
+      enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
+      every-five-minutes:
+        - "Electronics::Consumables"
       every-half-hour: [ ]
       every-hour:
         - "Electronics::Consumables"

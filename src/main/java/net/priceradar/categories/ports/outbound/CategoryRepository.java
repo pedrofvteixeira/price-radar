@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 @ExcludeFromJacocoGeneratedCoverage
-@JdbcRepository(value = "pg-connection", dialect = Dialect.POSTGRES)
+@JdbcRepository(dataSource = "pg", dialect = Dialect.POSTGRES)
 @CacheConfig(value = "local", keyGenerator = CategoryRepository.KeyGenerator.class)
 public interface CategoryRepository extends CacheableEntity<Category>, CrudRepository<Category, Integer> {
 

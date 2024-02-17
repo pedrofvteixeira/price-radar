@@ -1,6 +1,7 @@
 package net.priceradar.domains.ports.outbound;
 
 import io.micronaut.cache.annotation.CacheConfig;
+import io.micronaut.cache.annotation.CacheInvalidate;
 import io.micronaut.cache.annotation.Cacheable;
 import io.micronaut.cache.interceptor.CacheKeyGenerator;
 import io.micronaut.core.annotation.AnnotationMetadata;
@@ -18,32 +19,36 @@ import java.util.List;
 import java.util.Optional;
 
 @ExcludeFromJacocoGeneratedCoverage
-@JdbcRepository(value = "pg-connection", dialect = Dialect.POSTGRES)
+@JdbcRepository(dataSource = "pg", dialect = Dialect.POSTGRES)
 @CacheConfig(value = "local", keyGenerator = DomainRepository.KeyGenerator.class)
 public interface DomainRepository extends CacheableEntity<Domain>, CrudRepository<Domain, String> {
 
-  List<Domain> findAll();
+    List<Domain> findAll();
 
-  List<String> findDistinctId();
+    List<String> findDistinctId();
 
-  @Cacheable Optional<Domain> findById(@NonNull String id);
+    @Cacheable
+    Optional<Domain> findById(@NonNull String id);
 
-  Domain save(@NonNull Domain domain);
+    Domain save(@NonNull Domain domain);
 
-  Domain update(@NonNull Domain domain);
+    Domain update(@NonNull Domain domain);
 
-  void deleteById(@NonNull String id);
+    void deleteById(@NonNull String id);
 
-  default void cacheEvict(@NonNull Domain domain) {
-    cacheEvict(domain.getId());
-  }
-
-  default void cacheEvict(@NonNull String key) {}
-
-  @Introspected
-  class KeyGenerator implements CacheKeyGenerator {
-    @Override public Object generateKey(final AnnotationMetadata metadata, final Object... params) {
-      return "domains#" + StringUtils.join(params, "#"); // NPE-safe
+    default void cacheEvict(@NonNull Domain domain) {
+        cacheEvict(domain.getId());
     }
-  }
+
+    @CacheInvalidate
+    default void cacheEvict(@NonNull String key) {
+    }
+
+    @Introspected
+    class KeyGenerator implements CacheKeyGenerator {
+        @Override
+        public Object generateKey(final AnnotationMetadata metadata, final Object... params) {
+            return "domains#" + StringUtils.join(params, "#"); // NPE-safe
+        }
+    }
 }

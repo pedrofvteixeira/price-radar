@@ -14,13 +14,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import net.priceradar.PriceRadarException;
 import net.priceradar.common.BaseV1Controller;
-import net.priceradar.common.Constants;
 import net.priceradar.domains.core.domain.Domain;
 import net.priceradar.domains.ports.inbound.DomainService;
 
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static io.micronaut.http.MediaType.TEXT_PLAIN;
 import static lombok.AccessLevel.PROTECTED;
+import static net.priceradar.common.Utils.JSON_MAPPER;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @Singleton
@@ -79,7 +79,7 @@ public class DomainV1Controller extends BaseV1Controller {
 
     private Domain from(String id, @NonNull final String json) {
         try {
-            Domain domain = Constants.JSON_MAPPER.readValue(json, Domain.class);
+            Domain domain = JSON_MAPPER.readValue(json, Domain.class);
             domain.setId(id);
             return domain;
         } catch (JsonProcessingException ex) {

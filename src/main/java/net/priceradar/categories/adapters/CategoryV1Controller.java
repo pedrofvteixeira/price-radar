@@ -16,11 +16,11 @@ import net.priceradar.PriceRadarException;
 import net.priceradar.categories.core.domain.Category;
 import net.priceradar.categories.ports.inbound.CategoryService;
 import net.priceradar.common.BaseV1Controller;
-import net.priceradar.common.Constants;
 
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static io.micronaut.http.MediaType.TEXT_PLAIN;
 import static lombok.AccessLevel.PROTECTED;
+import static net.priceradar.common.Utils.JSON_MAPPER;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @Singleton
@@ -92,7 +92,7 @@ public class CategoryV1Controller extends BaseV1Controller {
 
     private Category from(int id, @NonNull final String json) {
         try {
-            Category category = Constants.JSON_MAPPER.readValue(json, Category.class);
+            Category category = JSON_MAPPER.readValue(json, Category.class);
             category.setId(id);
             return category;
         } catch (JsonProcessingException ex) {

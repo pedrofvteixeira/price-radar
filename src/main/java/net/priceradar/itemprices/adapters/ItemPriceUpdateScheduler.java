@@ -35,37 +35,43 @@ public class ItemPriceUpdateScheduler {
     private final ItemPricesService itemPricesService;
     // private final ItemPriceUpdateEventProducer itemPriceUpdateEventProducer;
 
+    @Scheduled(cron = /* every half hour */ "*/5 * * * *")
+    void triggerEveryFiveMinutes(@Property(name = BASE_KEY + ".every-five-minutes") @NonNull List<String> categories) {
+        log.info("Triggered ItemPriceUpdateScheduler.triggerEveryFiveMinutes({})", categories);
+        fetchNewPriceForItemsOfCategories(categories);
+    }
+
     @Scheduled(cron = /* every half hour */ "*/30 * * * *")
     void triggerEveryHalfHour(@Property(name = BASE_KEY + ".every-half-hour") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryHalfHour({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
     }
 
-    @Scheduled(cron = /* every hour */ "5 */1 * * *")
+    @Scheduled(cron = /* every hour */ "1 */1 * * *")
     void triggerEveryHour(@Property(name = BASE_KEY + ".every-hour") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryHour({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
     }
 
-    @Scheduled(cron = /* every half-day */ "10 */12 * * *")
+    @Scheduled(cron = /* every half-day */ "2 */12 * * *")
     void triggerEveryHalfDay(@Property(name = BASE_KEY + ".every-half-day") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryHalfDay({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
     }
 
-    @Scheduled(cron = /* every day */ "15 * */1 * *")
+    @Scheduled(cron = /* every day */ "3 * */1 * *")
     void triggerEveryDay(@Property(name = BASE_KEY + ".every-day") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryDay({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
     }
 
-    @Scheduled(cron = /* every other day */ "20 * */2 * *")
+    @Scheduled(cron = /* every other day */ "4 * */2 * *")
     void triggerEveryOtherDay(@Property(name = BASE_KEY + ".every-other-day") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryOtherDay({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
     }
 
-    @Scheduled(cron = /* every other day */ "25 * */7 * *")
+    @Scheduled(cron = /* every other day */ "5 * */7 * *")
     void triggerEveryWeek(@Property(name = BASE_KEY + ".every-week") @NonNull List<String> categories) {
         log.info("Triggered ItemPriceUpdateScheduler.triggerEveryWeek({})", categories);
         fetchNewPriceForItemsOfCategories(categories);
@@ -90,8 +96,8 @@ public class ItemPriceUpdateScheduler {
                     // itemPrice.ifPresent(price -> itemPriceUpdateEventProducer.produce(itemPrice.get())); TODO reinstate kafka
 
                     itemPrice.ifPresent(price -> { // TODO remove in favour of kafka
-                        var id = itemPricesService.update(
-                                new ItemPrice(new ItemPrice.Id(item.getId(), now()), price.getPriceInEur(), Map.of()));
+                        final var newPriceId = new ItemPrice.Id(item.getId(), now());
+                        var id = itemPricesService.save(new ItemPrice(newPriceId, price.getPriceInEur(), Map.of()));
                         log.info("updated item price {}", id);
                     });
                 })

@@ -1,5 +1,6 @@
 package net.priceradar.itemprices.ports.outbound;
 
+import io.micronaut.cache.annotation.CacheInvalidate;
 import io.micronaut.data.annotation.Query;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
 import io.micronaut.data.model.query.builder.sql.Dialect;
@@ -15,35 +16,42 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ExcludeFromJacocoGeneratedCoverage
-@JdbcRepository(value = "pg-connection", dialect = Dialect.POSTGRES)
+@JdbcRepository(dataSource = "pg", dialect = Dialect.POSTGRES)
 public interface ItemPricesRepository extends CacheableEntity<ItemPrice>, CrudRepository<ItemPrice, ItemPrice.Id> {
 
-  List<ItemPrice> findAll();
+    List<ItemPrice> findAll();
 
-  Optional<ItemPrice> findById(@NonNull ItemPrice.Id id);
+    Optional<ItemPrice> findById(@NonNull ItemPrice.Id id);
 
-  @Query("""
-    SELECT *
-    FROM item_prices
-    WHERE item_id = :itemId
-    ORDER BY created_at DESC
-    LIMIT 1
-    """)
-  Optional<ItemPrice> findLatestByItemId(@NonNull UUID itemId);
-  List<ItemPrice> findByItemId(@NonNull UUID itemId);
+    @Query("""
+            SELECT *
+            FROM item_prices
+            WHERE item_id = :itemId
+            ORDER BY created_at DESC
+            LIMIT 1
+            """)
+    Optional<ItemPrice> findLatestByItemId(@NonNull UUID itemId);
 
-  @Transactional ItemPrice save(@NonNull ItemPrice price);
+    List<ItemPrice> findByItemId(@NonNull UUID itemId);
 
-  @Transactional ItemPrice update(@NonNull ItemPrice price);
+    @Transactional
+    ItemPrice save(@NonNull ItemPrice price);
 
-  @Transactional void deleteById(@NonNull ItemPrice.Id id);
+    @Transactional
+    ItemPrice update(@NonNull ItemPrice price);
 
-  default void cacheEvictLatestPrices(@NonNull String key) {}
+    @Transactional
+    void deleteById(@NonNull ItemPrice.Id id);
 
-  default void cacheEvict(@NonNull String key) {}
+    default void cacheEvictLatestPrices(@NonNull String key) {
+    }
 
-  default void cacheEvict(@NonNull ItemPrice price) {
-    cacheEvict(price.getId().getItemId().toString());
-    cacheEvictLatestPrices(price.getId().getItemId().toString());
-  }
+    @CacheInvalidate
+    default void cacheEvict(@NonNull String key) {
+    }
+
+    default void cacheEvict(@NonNull ItemPrice price) {
+        cacheEvict(price.getId().getItemId().toString());
+        cacheEvictLatestPrices(price.getId().getItemId().toString());
+    }
 }
