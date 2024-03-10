@@ -111,8 +111,7 @@ features:
     categories-update-scheduler:
       enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
       every-five-minutes: [ ]
-      every-half-hour:
-        - "Electronics::Consumables"
+      every-half-hour: [ ]
       every-hour:
         - "Electronics::Consumables"
       every-half-day:

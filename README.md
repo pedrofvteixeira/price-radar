@@ -13,9 +13,6 @@ https://netflixtechblog.com/ready-for-changes-with-hexagonal-architecture-b315ec
 
 ![hex_arch_price_radar.png](readme/hex_arch_price_radar.png)
 
+![hex_arch_price_radar 2.png](readme/hex_arch_price_radar_2.png)
+
 ## Installation
-
-### IntellIJ pluguins
-
-- [Checksyle-IDEA](https://plugins.jetbrains.com/plugin/1065-checkstyle-idea)
-- [Save Actions Tool](https://plugins.jetbrains.com/plugin/21538-save-actions-tool)
