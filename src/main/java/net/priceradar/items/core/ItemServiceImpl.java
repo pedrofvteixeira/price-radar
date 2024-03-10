@@ -71,8 +71,8 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public List<Item> findAll() {
-        return itemRepository.findAll();
+    public List<Item> findAll(boolean includePriceHistory) {
+        return itemRepository.findAll(includePriceHistory);
     }
 
     @Override
@@ -81,24 +81,24 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public List<Item> findByCategoryId(@NonNull Integer id) {
-        return getItemRepository().findByCategoryId(id);
+    public List<Item> findByCategoryId(@NonNull Integer id, boolean includePriceHistory) {
+        return getItemRepository().findByCategoryId(id, includePriceHistory);
     }
 
     @Override
-    public List<Item> findByGroup(@NonNull String group) {
+    public List<Item> findByGroup(@NonNull String group, boolean includePriceHistory) {
         if (Utils.containsSqlReservedKeywords(group)) {
             throw onRead(String.format("'%s' contains SQL reserved keyword", group), null);
         }
-        return getItemRepository().findByGroup(group);
+        return getItemRepository().findByGroup(group, includePriceHistory);
     }
 
     @Override
-    public List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup) {
+    public List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup, boolean includePriceHistory) {
         if (Utils.containsSqlReservedKeywords(group) || Utils.containsSqlReservedKeywords(subgroup)) {
             throw onRead(String.format("one-of '%s', '%s' contains SQL reserved keyword", group, subgroup), null);
         }
-        return getItemRepository().findByGroupAndSubgroup(group, subgroup);
+        return getItemRepository().findByGroupAndSubgroup(group, subgroup, includePriceHistory);
     }
 
     @Override

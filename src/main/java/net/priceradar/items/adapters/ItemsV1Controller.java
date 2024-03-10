@@ -41,28 +41,26 @@ public class ItemsV1Controller extends BaseV1Controller {
     private final ItemService service;
     // private final ItemRegisterCommandProducer producer; TODO reinstate kafka
 
-    @Property(name = "features.items.rest.read.enabled", defaultValue = TRUE)
-    boolean readEnabled;
     @Property(name = "features.items.rest.write.enabled", defaultValue = TRUE)
     boolean writeEnabled;
     @Property(name = "features.items.rest.delete.enabled", defaultValue = TRUE)
     boolean deleteEnabled;
-    @Property(name = "features.items.rest.register.enabled", defaultValue = TRUE)
-    boolean registerEnabled;
 
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all items", operationId = "getAll", tags = {"items"})
     public MutableHttpResponse<?> getAll(@Nullable @Parameter(required = false) @QueryValue("group") String group,
                                          @Nullable @Parameter(required = false) @QueryValue("subgroup") String subgroup,
-                                         @Nullable @Parameter(required = false) @PositiveOrZero @QueryValue("categoryId") Integer categoryId) {
+                                         @Nullable @Parameter(required = false) @PositiveOrZero @QueryValue("categoryId") Integer categoryId,
+                                         @Nullable @Parameter(required = false) @QueryValue(defaultValue = "false") Boolean priceHistory) {
+        final var includePriceHistory = Boolean.TRUE.equals(priceHistory);
         if (categoryId!=null) {
-            return processReadResultList(() -> getService().findByCategoryId(categoryId));
+            return processReadResultList(() -> getService().findByCategoryId(categoryId, includePriceHistory));
         } else if (isNotEmpty(group) && isNotEmpty(subgroup)) {
-            return processReadResultList(() -> getService().findByGroupAndSubgroup(group, subgroup));
+            return processReadResultList(() -> getService().findByGroupAndSubgroup(group, subgroup, includePriceHistory));
         } else if (isNotEmpty(group)) {
-            return processReadResultList(() -> getService().findByGroup(group));
+            return processReadResultList(() -> getService().findByGroup(group, includePriceHistory));
         } else {
-            return processReadResultList(() -> getService().findAll());
+            return processReadResultList(() -> getService().findAll(includePriceHistory));
         }
     }
 
@@ -75,9 +73,6 @@ public class ItemsV1Controller extends BaseV1Controller {
     @Post(value = "/register", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Register item", operationId = "register", tags = {"items"})
     public MutableHttpResponse<Object> register(@NonNull @Valid @Body final ItemRegisterRequest item) {
-        if (!isRegisterEnabled()) {
-            return notAllowed();
-        }
         try {
             // var result = getProducer().produce(item.uri(), item.group(), item.subgroup(), item.additionalProperties()); // TODO reinstate kakfa
             var result = getService().register(item.uri(), item.group(), item.subgroup(), item.additionalProperties()); // TODO remove in favor of kafka

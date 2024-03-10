@@ -12,15 +12,15 @@ import java.util.UUID;
 
 public interface ItemService extends CacheableEntity<Item> {
 
-    List<Item> findAll();
+    List<Item> findAll(boolean includePriceHistory);
 
     Optional<Item> findById(@NonNull UUID id);
 
-    List<Item> findByCategoryId(@NonNull Integer id);
+    List<Item> findByCategoryId(@NonNull Integer id, boolean includePriceHistory);
 
-    List<Item> findByGroup(@NonNull String group);
+    List<Item> findByGroup(@NonNull String group, boolean includePriceHistory);
 
-    List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup);
+    List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup, boolean includePriceHistory);
 
     UUID register(@NonNull URI url, @NonNull String group, @NonNull String subgroup, @NonNull Map<String, String> metadata);
 

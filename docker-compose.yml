@@ -36,13 +36,6 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: ${APP_PREFIX}-kafka:29092
       SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
       POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
-      CATEGORIES_REST_READ_ENABLED: "true"
-      DOMAINS_REST_READ_ENABLED: "true"
-      ITEM_KAFKA_REGISTER_ENABLED: "false" # short-term kafka removal to lower footprint
-      ITEMS_REST_READ_ENABLED: "true"
-      ITEMS_REST_REGISTER_ENABLED: "true"
-      ITEM_PRICES_REST_READ_ENABLED: "true"
-      ITEM_DOMAINS_REST_READ_ENABLED: "true"
     networks:
       - default
 
@@ -62,8 +55,6 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: ${APP_PREFIX}-kafka:29092
       SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
       POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
-      ITEM_KAFKA_REGISTER_ENABLED: "false" # short-term kafka removal to lower footprint
-      ITEM_PRICE_UPDATE_CONSUMER_ENABLED: "false" # short-term kafka removal to lower footprint
       ITEM_PRICES_UPDATE_SCHEDULER_ENABLED: "true"
     networks:
       - default
@@ -85,21 +76,15 @@ services:
       SCHEMA_REGISTRY: http://${APP_PREFIX}-schema-registry:8081
       POSTGRES_JDBC_URL: jdbc:postgresql://${APP_PREFIX}-postgres:${DB_PORT}/price_radar
       ADMIN_INVALIDATE_CACHES_ENABLED: "true"
-      CATEGORIES_REST_READ_ENABLED: "true"
       CATEGORIES_REST_WRITE_ENABLED: "true"
       CATEGORIES_REST_DELETE_ENABLED: "true"
-      DOMAINS_REST_READ_ENABLED: "true"
       DOMAINS_REST_WRITE_ENABLED: "true"
       DOMAINS_REST_DELETE_ENABLED: "true"
-      ITEMS_REST_READ_ENABLED: "true"
       ITEMS_REST_WRITE_ENABLED: "true"
       ITEMS_REST_REGISTER_ENABLED: "true"
       ITEMS_REST_DELETE_ENABLED: "true"
-      ITEM_KAFKA_REGISTER_ENABLED: "false" # short-term kafka removal to lower footprint
-      ITEM_PRICES_REST_READ_ENABLED: "true"
       ITEM_PRICES_REST_WRITE_ENABLED: "true"
       ITEM_PRICES_REST_DELETE_ENABLED: "true"
-      ITEM_DOMAINS_REST_READ_ENABLED: "true"
       ITEM_DOMAINS_REST_WRITE_ENABLED: "true"
       ITEM_DOMAINS_REST_DELETE_ENABLED: "true"
     networks:

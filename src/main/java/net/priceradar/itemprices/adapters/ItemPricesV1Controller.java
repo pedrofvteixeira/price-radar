@@ -34,9 +34,6 @@ public class ItemPricesV1Controller extends BaseV1Controller {
 
     private final ItemPricesService service;
 
-    @Property(name = "features.item-prices.rest.read.enabled", defaultValue = TRUE)
-    private boolean readEnabled;
-
     @Property(name = "features.item-prices.rest.write.enabled", defaultValue = TRUE)
     private boolean writeEnabled;
 

@@ -72,11 +72,8 @@ kafka:
       sasl.mechanism: PLAIN
   consumers:
     default:
-      enable.auto.commit: true
-      auto.commit.interval.ms: 500
+      enable.auto.commit: false
       auto.offset.reset: latest
-      heartbeat.interval.ms: 3000
-      max.poll.interval.ms: 9000
       key.deserializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaDeserializer
       value.deserializer: io.confluent.kafka.serializers.json.KafkaJsonSchemaDeserializer
 
@@ -85,19 +82,16 @@ features:
     evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:false}"
   categories:
     rest:
-      read.enabled: "${CATEGORIES_REST_READ_ENABLED:false}"
       write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:false}"
       delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:false}"
   domains:
     rest:
-      read.enabled: "${DOMAINS_REST_READ_ENABLED:false}"
       write.enabled: "${DOMAINS_REST_WRITE_ENABLED:false}"
       delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:false}"
   items:
     kafka:
       register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEMS_REST_READ_ENABLED:true}"
       write.enabled: "${ITEMS_REST_WRITE_ENABLED:true}"
       register.enabled: "${ITEMS_REST_REGISTER_ENABLED:true}"
       delete.enabled: "${ITEMS_REST_DELETE_ENABLED:false}"
@@ -105,7 +99,6 @@ features:
     kafka:
       update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:false}"
     rest:
-      read.enabled: "${ITEM_PRICES_REST_READ_ENABLED:true}"
       write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:false}"
       delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:false}"
     categories-update-scheduler:
@@ -129,7 +122,6 @@ features:
         - "Realty::Industrial"
   item-domains:
     rest:
-      read.enabled: "${ITEM_DOMAINS_REST_READ_ENABLED:false}"
       write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:false}"
       delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:false}"
 

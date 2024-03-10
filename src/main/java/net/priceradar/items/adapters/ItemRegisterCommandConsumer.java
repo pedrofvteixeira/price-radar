@@ -14,6 +14,7 @@ import net.priceradar.items.ports.inbound.ItemService;
 import java.util.Map;
 
 import static io.micronaut.configuration.kafka.annotation.ErrorStrategyValue.RETRY_EXPONENTIALLY_ON_ERROR;
+import static io.micronaut.configuration.kafka.annotation.OffsetStrategy.SYNC_PER_RECORD;
 import static java.lang.String.format;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
@@ -21,7 +22,8 @@ import static org.apache.commons.lang3.BooleanUtils.TRUE;
 @AllArgsConstructor
 @KafkaListener(
         groupId = "item-created-consumer-group-v1",
-        errorStrategy = @ErrorStrategy(value = RETRY_EXPONENTIALLY_ON_ERROR, retryCount = 5, retryDelay = "1000ms", handleAllExceptions = true)
+        offsetStrategy = SYNC_PER_RECORD,
+        errorStrategy = @ErrorStrategy(value = RETRY_EXPONENTIALLY_ON_ERROR, retryCount = 5, retryDelay = "500ms", handleAllExceptions = true)
 )
 @Requires(property = "features.items.kafka.register.enabled", value = TRUE)
 public class ItemRegisterCommandConsumer {

@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.common.CacheableEntity;
+import net.priceradar.common.Utils;
 import net.priceradar.items.core.domain.Item;
 
 import java.util.List;
@@ -19,6 +20,13 @@ import java.util.UUID;
 @ExcludeFromJacocoGeneratedCoverage
 @JdbcRepository(dataSource = "pg", dialect = Dialect.POSTGRES)
 public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<Item, UUID> {
+
+    default List<Item> findAll(boolean includePriceHistory) {
+        final var allItems = findAll();
+        return includePriceHistory
+                ? allItems.stream().map(Utils::sortPricesAscending).toList()
+                : allItems.stream().map(Utils::removeAllButLatestPrice).toList();
+    }
 
     @Join(value = "category")
     @Join(value = "prices", type = Join.Type.LEFT_FETCH)
@@ -30,10 +38,24 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "domains", type = Join.Type.LEFT_FETCH)
     Optional<Item> findById(@NonNull UUID id);
 
+    default List<Item> findByCategoryId(@NonNull Integer categoryId, boolean includePriceHistory) {
+        var allItems = findByCategoryId(categoryId);
+        return includePriceHistory
+                ? allItems.stream().map(Utils::sortPricesAscending).toList()
+                : allItems.stream().map(Utils::removeAllButLatestPrice).toList();
+    }
+
     @Join(value = "category")
     @Join(value = "prices", type = Join.Type.LEFT_FETCH)
     @Join(value = "domains", type = Join.Type.LEFT_FETCH)
     List<Item> findByCategoryId(@NonNull Integer categoryId);
+
+    default List<Item> findByGroup(@NonNull String group, boolean includePriceHistory) {
+        final var allItems = findByGroup(group);
+        return includePriceHistory
+                ? allItems.stream().map(Utils::sortPricesAscending).toList()
+                : allItems.stream().map(Utils::removeAllButLatestPrice).toList();
+    }
 
     @Query("""
             select 
@@ -66,6 +88,13 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "prices", alias = "p_")
     @Join(value = "domains", alias = "d_")
     List<Item> findByGroup(@NonNull String group);
+
+    default List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup, boolean includePriceHistory) {
+        final var allItems = findByGroupAndSubgroup(group, subgroup);
+        return includePriceHistory
+                ? allItems.stream().map(Utils::sortPricesAscending).toList()
+                : allItems.stream().map(Utils::removeAllButLatestPrice).toList();
+    }
 
     @Query("""
             select 

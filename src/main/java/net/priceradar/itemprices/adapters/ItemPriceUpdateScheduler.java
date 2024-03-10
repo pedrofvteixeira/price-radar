@@ -85,7 +85,7 @@ public class ItemPriceUpdateScheduler {
     }
 
     private void fetchNewPriceForItemsOfCategory(@NonNull Category category) {
-        var items = itemService.findByCategoryId(category.getId());
+        var items = itemService.findByCategoryId(category.getId(), /* includePriceHistory */ false);
         items.forEach(item ->
                 item.getDomains().forEach(domain -> { // TODO produce price-change-event
                     var itemPrice = itemPricesService.fetchNewPriceForItemInDomain(item, domain.getId().getDomainId());

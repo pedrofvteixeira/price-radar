@@ -34,9 +34,6 @@ public class ItemDomainsV1Controller extends BaseV1Controller {
 
     private final ItemDomainsServiceImpl service;
 
-    @Property(name = "features.item-domains.rest.read.enabled", defaultValue = TRUE)
-    private boolean readEnabled;
-
     @Property(name = "features.item-domains.rest.write.enabled", defaultValue = TRUE)
     private boolean writeEnabled;
 

@@ -8,7 +8,6 @@ import io.micronaut.messaging.annotation.MessageBody;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.priceradar.ItemPriceUpdateEventValue;
-import net.priceradar.PriceRadarException;
 import net.priceradar.itemprices.core.domain.ItemPrice;
 import net.priceradar.itemprices.ports.inbound.ItemPricesService;
 
@@ -16,13 +15,16 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import static io.micronaut.configuration.kafka.annotation.ErrorStrategyValue.RETRY_EXPONENTIALLY_ON_ERROR;
+import static io.micronaut.configuration.kafka.annotation.OffsetStrategy.SYNC_PER_RECORD;
 import static java.lang.String.format;
+import static net.priceradar.PriceRadarException.onCreate;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
 
 @Slf4j
 @AllArgsConstructor
 @KafkaListener(
         groupId = "item-price-update-consumer-group-v1",
+        offsetStrategy = SYNC_PER_RECORD,
         errorStrategy = @ErrorStrategy(value = RETRY_EXPONENTIALLY_ON_ERROR, retryCount = 10, retryDelay = "500ms", handleAllExceptions = true)
 )
 @Requires(property = "features.item-prices.kafka.update.enabled", value = TRUE)
@@ -38,7 +40,7 @@ public class ItemPriceUpdateConsumer {
             log.info("updated item price {}", id);
         } catch (Exception ex) {
             log.error("error during ItemPriceUpdateConsumer.consume({})", val, ex);
-            throw PriceRadarException.onCreate(format("error during ItemPriceUpdateConsumer.consume(%s)", val), ex);
+            throw onCreate(format("error during ItemPriceUpdateConsumer.consume(%s)", val), ex);
         }
     }
 }

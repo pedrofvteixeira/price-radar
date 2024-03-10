@@ -2,12 +2,17 @@ package net.priceradar.common;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.confluent.kafka.serializers.jackson.Jackson;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.experimental.UtilityClass;
 import net.priceradar.PriceRadarException;
+import net.priceradar.items.core.domain.Item;
 
 import java.net.URI;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import static org.apache.commons.lang3.StringUtils.containsAnyIgnoreCase;
 
@@ -30,5 +35,19 @@ public class Utils {
 
     public static boolean containsSqlReservedKeywords(@NonNull String s) {
         return containsAnyIgnoreCase(s, "select", "from", "where", "drop", "insert", "update", "commit", "delete");
+    }
+
+    public static Item removeAllButLatestPrice(@NonNull @Valid Item item) {
+        var itemWithSortedPrices = sortPricesAscending(item);
+        var latestPrice = itemWithSortedPrices.getPrices()!=null ? itemWithSortedPrices.getPrices().getLast():null;
+        item.setPrices(latestPrice!=null ? List.of(latestPrice):List.of());
+        return item;
+    }
+
+    public static Item sortPricesAscending(@NonNull @Valid Item item) {
+        var allPrices = new ArrayList<>(item.getPrices()!=null ? item.getPrices():List.of());
+        allPrices.sort(Comparator.comparing(price -> price.getId().getCreatedAt()));
+        item.setPrices(allPrices);
+        return item;
     }
 }

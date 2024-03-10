@@ -13,16 +13,11 @@ public abstract class BaseV1Controller {
         T execute();
     }
 
-    protected abstract boolean isReadEnabled();
-
     protected abstract boolean isWriteEnabled();
 
     protected abstract boolean isDeleteEnabled();
 
     protected MutableHttpResponse<?> processReadResultList(MethodCall<?> call) {
-
-        if (!isReadEnabled()) return notAllowed();
-
         try {
             var result = call.execute();
             return result!=null ? ok(result):notFound();
@@ -32,9 +27,6 @@ public abstract class BaseV1Controller {
     }
 
     protected MutableHttpResponse<?> processReadSingleOptionalResult(MethodCall<Optional<?>> call) {
-
-        if (!isReadEnabled()) return notAllowed();
-
         try {
             var result = call.execute();
             return result!=null && result.isPresent() ? ok(result.get()):notFound();

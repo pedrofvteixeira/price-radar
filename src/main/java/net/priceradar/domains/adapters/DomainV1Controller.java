@@ -32,9 +32,6 @@ public class DomainV1Controller extends BaseV1Controller {
 
     private final DomainService service;
 
-    @Property(name = "features.domains.rest.read.enabled", defaultValue = TRUE)
-    private boolean readEnabled;
-
     @Property(name = "features.domains.rest.write.enabled", defaultValue = TRUE)
     private boolean writeEnabled;
 

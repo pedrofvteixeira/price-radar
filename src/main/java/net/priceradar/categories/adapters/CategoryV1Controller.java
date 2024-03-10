@@ -32,9 +32,6 @@ public class CategoryV1Controller extends BaseV1Controller {
 
     private final CategoryService service;
 
-    @Property(name = "features.categories.rest.read.enabled", defaultValue = TRUE)
-    private boolean readEnabled;
-
     @Property(name = "features.categories.rest.write.enabled", defaultValue = TRUE)
     private boolean writeEnabled;
 
