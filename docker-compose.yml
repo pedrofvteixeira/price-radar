@@ -6,7 +6,7 @@ services:
   ################
   frontend:
     container_name: ${APP_PREFIX}-frontend
-    image: ${APP_PREFIX}-frontend:${APP_VERSION}
+    image: ${APP_PREFIX}-frontend:${APP_VERSION}-${APP_SUFFIX}
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -22,7 +22,7 @@ services:
   ################
   backend:
     container_name: ${APP_PREFIX}-backend
-    image: ${APP_PREFIX}-backend:${APP_VERSION}
+    image: ${APP_PREFIX}-backend:${APP_VERSION}-${APP_SUFFIX}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
@@ -48,7 +48,7 @@ services:
 
   backend-agent:
     container_name: ${APP_PREFIX}-backend-agent
-    image: ${APP_PREFIX}-backend-agent:${APP_VERSION}
+    image: ${APP_PREFIX}-backend-agent:${APP_VERSION}-${APP_SUFFIX}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
@@ -70,7 +70,7 @@ services:
 
   backend-admin:
     container_name: ${APP_PREFIX}-backend-admin
-    image: ${APP_PREFIX}-backend-admin:${APP_VERSION}
+    image: ${APP_PREFIX}-backend-admin:${APP_VERSION}-${APP_SUFFIX}
     build:
       context: .
       dockerfile: ci/docker/Dockerfile
