@@ -42,16 +42,13 @@ public class ItemsV1Controller extends BaseV1Controller {
     // private final ItemRegisterCommandProducer producer; TODO reinstate kafka
 
     @Property(name = "features.items.rest.read.enabled", defaultValue = TRUE)
-    private boolean readEnabled;
-
+    boolean readEnabled;
     @Property(name = "features.items.rest.write.enabled", defaultValue = TRUE)
-    private boolean writeEnabled;
-
-    @Property(name = "features.items.rest.register.enabled", defaultValue = TRUE)
-    private boolean registerEnabled;
-
+    boolean writeEnabled;
     @Property(name = "features.items.rest.delete.enabled", defaultValue = TRUE)
-    private boolean deleteEnabled;
+    boolean deleteEnabled;
+    @Property(name = "features.items.rest.register.enabled", defaultValue = TRUE)
+    boolean registerEnabled;
 
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all items", operationId = "getAll", tags = {"items"})
