@@ -20,7 +20,7 @@ apply plugin: "jsonschema2pojo"
 if (project.hasProperty('projVersion')) {
     version = project.projVersion
 } else {
-    version = '0.0.5-SNAPSHOT'
+    version = '0.0.6'
 }
 
 group = "net.priceradar"

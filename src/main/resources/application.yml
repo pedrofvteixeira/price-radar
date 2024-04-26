@@ -103,11 +103,10 @@ features:
       delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:false}"
     categories-update-scheduler:
       enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
-      every-five-minutes: [ ]
       every-half-hour: [ ]
-      every-hour:
-        - "Electronics::Consumables"
+      every-hour: [ ]
       every-half-day:
+        - "Electronics::Consumables"
         - "Electronics::Smartphones"
         - "Electronics::Wearables"
       every-day:
