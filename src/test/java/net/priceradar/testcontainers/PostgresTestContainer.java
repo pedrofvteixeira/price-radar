@@ -7,6 +7,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.util.Map;
 
+import static java.lang.String.format;
+
 @SuppressWarnings("all")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) // required for TestPropertyProvider
 public interface PostgresTestContainer extends TestPropertyProvider {
@@ -39,7 +41,7 @@ public interface PostgresTestContainer extends TestPropertyProvider {
     @Override
     default Map<String, String> getProperties() {
         setUp();
-        final var url = String.format("jdbc:postgresql://%s:%s/%s", pg.getHost(), pg.getFirstMappedPort(), DB_SCHEMA);
+        final var url = format("jdbc:postgresql://%s:%s/%s", pg.getHost(), pg.getFirstMappedPort(), DB_SCHEMA);
         // overrides property declared in application.yaml
         return Map.of(
                 "datasources.pg.url", url,

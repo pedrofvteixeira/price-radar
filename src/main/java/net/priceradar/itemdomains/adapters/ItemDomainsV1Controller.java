@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.http.MutableHttpResponse;
 import io.micronaut.http.annotation.*;
+import io.micronaut.scheduling.TaskExecutors;
+import io.micronaut.scheduling.annotation.ExecuteOn;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.inject.Singleton;
@@ -40,24 +42,28 @@ public class ItemDomainsV1Controller extends BaseV1Controller {
     @Property(name = "features.item-domains.rest.delete.enabled", defaultValue = TRUE)
     private boolean deleteEnabled;
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all item domains", operationId = "getAll", tags = {"item-domains"})
     public MutableHttpResponse<?> getAll() {
         return processReadResultList(() -> getService().findAll());
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/{itemId}", produces = APPLICATION_JSON)
     @Operation(summary = "Get item domain by item ID", operationId = "getById", tags = {"item-domains"})
     public MutableHttpResponse<?> getByItemId(@Parameter @PathVariable("itemId") UUID itemId) {
         return processReadResultList(() -> getService().findByItemId(itemId));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Post(value = "/", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Create item domain", operationId = "create", tags = {"item-domains"})
     public MutableHttpResponse<?> create(@NonNull @Valid @Body final ItemDomain itemPrice) {
         return processWriteSingleResult(() -> getService().save(itemPrice));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Patch(value = "/{itemId}/{domainId}", produces = APPLICATION_JSON, consumes = APPLICATION_JSON)
     @Operation(summary = "Update item domain by ID", operationId = "update", tags = {"item-domains"})
     public MutableHttpResponse<?> update(@Parameter @PathVariable("itemId") final UUID itemId,
@@ -66,6 +72,7 @@ public class ItemDomainsV1Controller extends BaseV1Controller {
         return processWriteSingleResult(() -> getService().update(from(itemId, domainId, body)));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Patch(value = "/{itemId}/{domainId}", produces = APPLICATION_JSON, consumes = APPLICATION_JSON)
     @Operation(summary = "Delete item domain by ID", operationId = "delete", tags = {"item-domains"})
     public MutableHttpResponse<?> delete(@Parameter @PathVariable("itemId") final UUID itemId,

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.http.MutableHttpResponse;
 import io.micronaut.http.annotation.*;
+import io.micronaut.scheduling.TaskExecutors;
+import io.micronaut.scheduling.annotation.ExecuteOn;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.inject.Singleton;
@@ -38,30 +40,35 @@ public class CategoryV1Controller extends BaseV1Controller {
     @Property(name = "features.categories.rest.delete.enabled", defaultValue = TRUE)
     private boolean deleteEnabled;
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all categories", operationId = "getAll", tags = {"categories"})
     public MutableHttpResponse<?> getAll() {
         return processReadResultList(() -> getService().findAll());
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/{id}", produces = APPLICATION_JSON)
     @Operation(summary = "Get category by ID", operationId = "getById", tags = {"categories"})
     public MutableHttpResponse<?> getById(@Parameter @PathVariable("id") int id) {
         return processReadSingleOptionalResult(() -> getService().findById(id));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/groups/distinct", produces = APPLICATION_JSON)
     @Operation(summary = "Get category group names", operationId = "getAllGroupNames", tags = {"categories"})
     public MutableHttpResponse<?> getAllGroupNames() {
         return processReadResultList(() -> getService().findDistinctGroupNames());
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/groups/{group}", produces = APPLICATION_JSON)
     @Operation(summary = "Get categories by group", operationId = "getByGroup", tags = {"categories"})
     public MutableHttpResponse<?> getByGroup(@NonNull @Parameter @PathVariable("group") String group) {
         return processReadResultList(() -> getService().findByGroup(group));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Get(value = "/groups/{group}/{subgroup}", produces = APPLICATION_JSON)
     @Operation(summary = "Get categories by group and subgroup", operationId = "getByGroupAndSubgroup", tags = {"categories"})
     public MutableHttpResponse<?> getByGroupAndSubgroup(@NonNull @Parameter @PathVariable("group") String group,
@@ -69,18 +76,21 @@ public class CategoryV1Controller extends BaseV1Controller {
         return processReadSingleOptionalResult(() -> getService().findByGroupAndSubgroup(group, subgroup));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Post(value = "/", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Create category", operationId = "create", tags = {"categories"})
     public MutableHttpResponse<?> create(@NonNull @Valid @Body final Category category) {
         return processWriteSingleResult(() -> getService().save(category));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Patch(value = "/{id}", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Update category by ID", operationId = "update", tags = {"categories"})
     public MutableHttpResponse<?> update(@Parameter @PathVariable("id") final int categoryId, @Parameter @Body @NonNull final String body) {
         return processWriteSingleResult(() -> getService().update(from(categoryId, body)));
     }
 
+    @ExecuteOn(TaskExecutors.VIRTUAL)
     @Delete(value = "/{id}", produces = APPLICATION_JSON, consumes = APPLICATION_JSON)
     @Operation(summary = "Delete category by ID", operationId = "delete", tags = {"categories"})
     public MutableHttpResponse<?> delete(@Parameter @PathVariable("id") final int id) {
