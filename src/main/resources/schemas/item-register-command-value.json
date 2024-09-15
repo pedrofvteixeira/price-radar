@@ -22,7 +22,8 @@
   },
   "required": [
     "uri",
-    "category"
+    "category",
+    "images"
   ],
   "properties": {
     "uri": {
@@ -31,6 +32,12 @@
     },
     "category": {
       "$ref": "#/definitions/Category"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     },
     "metadata": {
       "type": "object",

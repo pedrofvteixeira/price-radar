@@ -28,13 +28,9 @@ public interface DomainRepository extends CacheableEntity<Domain>, CrudRepositor
     List<String> findDistinctId();
 
     @Cacheable
-    Optional<Domain> findById(@NonNull String id);
+    Optional<Domain> findById(String id);
 
-    Domain save(@NonNull Domain domain);
-
-    Domain update(@NonNull Domain domain);
-
-    void deleteById(@NonNull String id);
+    void deleteById(String id);
 
     default void cacheEvict(@NonNull Domain domain) {
         cacheEvict(domain.getId());

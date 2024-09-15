@@ -1,7 +1,5 @@
 package net.priceradar.categories.ports.inbound;
 
-import jakarta.validation.Valid;
-import lombok.NonNull;
 import net.priceradar.categories.core.domain.Category;
 import net.priceradar.common.CacheableEntity;
 
@@ -10,19 +8,19 @@ import java.util.Optional;
 
 public interface CategoryService extends CacheableEntity<Category> {
 
-  List<Category> findAll();
+    List<Category> findAll();
 
-  List<String> findDistinctGroupNames();
+    List<String> findDistinctGroupNames();
 
-  Optional<Category> findById(@NonNull Integer id);
+    Optional<Category> findById(Integer id);
 
-  List<Category> findByGroup(@NonNull String group);
+    List<Category> findByGroup(String group);
 
-  Optional<Category> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup);
+    Optional<Category> findByGroupAndSubgroup(String group, String subgroup);
 
-  Integer save(@NonNull @Valid Category category);
+    Integer save(Category category);
 
-  Integer update(@NonNull @Valid Category category);
+    Integer update(Category category);
 
-  Boolean deleteById(@NonNull Integer id);
+    Boolean deleteById(Integer id);
 }

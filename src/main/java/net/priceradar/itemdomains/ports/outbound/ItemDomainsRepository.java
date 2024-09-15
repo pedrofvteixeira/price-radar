@@ -4,7 +4,6 @@ import io.micronaut.cache.annotation.CacheInvalidate;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
 import io.micronaut.data.model.query.builder.sql.Dialect;
 import io.micronaut.data.repository.CrudRepository;
-import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.common.CacheableEntity;
@@ -20,20 +19,13 @@ public interface ItemDomainsRepository extends CacheableEntity<ItemDomain>, Crud
 
     List<ItemDomain> findAll();
 
-    Optional<ItemDomain> findById(@NonNull ItemDomain.Id id);
+    Optional<ItemDomain> findById(ItemDomain.Id id);
 
-    List<ItemDomain> findByItemId(@NonNull UUID itemId);
+    List<ItemDomain> findByItemId(UUID itemId);
 
-    Optional<ItemDomain> findByUri(@NonNull String uri);
+    Optional<ItemDomain> findByUri(String uri);
 
-    @Transactional
-    ItemDomain save(@NonNull ItemDomain price);
-
-    @Transactional
-    ItemDomain update(@NonNull ItemDomain price);
-
-    @Transactional
-    void deleteById(@NonNull ItemDomain.Id id);
+    void deleteById(ItemDomain.Id id);
 
     @CacheInvalidate
     default void cacheEvict(@NonNull String key) {

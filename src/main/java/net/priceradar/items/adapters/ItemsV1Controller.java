@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.http.MutableHttpResponse;
 import io.micronaut.http.annotation.*;
-import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +26,7 @@ import java.util.UUID;
 import static io.micronaut.http.HttpResponse.*;
 import static io.micronaut.http.MediaType.APPLICATION_JSON;
 import static io.micronaut.http.MediaType.TEXT_PLAIN;
+import static io.micronaut.scheduling.TaskExecutors.VIRTUAL;
 import static lombok.AccessLevel.PROTECTED;
 import static net.priceradar.common.Utils.JSON_MAPPER;
 import static org.apache.commons.lang3.BooleanUtils.TRUE;
@@ -48,7 +48,7 @@ public class ItemsV1Controller extends BaseV1Controller {
     @Property(name = "features.items.rest.delete.enabled", defaultValue = TRUE)
     boolean deleteEnabled;
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all items", operationId = "getAll", tags = {"items"})
     public MutableHttpResponse<?> getAll(@Nullable @Parameter @QueryValue("group") String group,
@@ -67,14 +67,14 @@ public class ItemsV1Controller extends BaseV1Controller {
         }
     }
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Get(value = "/{id}", produces = APPLICATION_JSON)
     @Operation(summary = "Get item by ID", operationId = "getById", tags = {"items"})
     public MutableHttpResponse<?> getById(@Parameter @PathVariable("id") UUID id) {
         return processReadSingleOptionalResult(() -> getService().findById(id));
     }
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Post(value = "/register", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Register item", operationId = "register", tags = {"items"})
     public MutableHttpResponse<Object> register(@NonNull @Valid @Body final ItemRegisterRequest item) {
@@ -87,21 +87,21 @@ public class ItemsV1Controller extends BaseV1Controller {
         }
     }
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Post(value = "/", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Create item", operationId = "create", tags = {"items"})
     public MutableHttpResponse<?> create(@NonNull @Valid @Body final Item item) {
         return processWriteSingleResult(() -> getService().save(item));
     }
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Patch(value = "/{id}", produces = TEXT_PLAIN, consumes = APPLICATION_JSON)
     @Operation(summary = "Update item by ID", operationId = "update", tags = {"items"})
     public MutableHttpResponse<?> update(@Parameter @PathVariable("id") final UUID itemId, @Parameter @Body @NonNull final String body) {
         return processWriteSingleResult(() -> getService().update(from(itemId, body)));
     }
 
-    @ExecuteOn(TaskExecutors.VIRTUAL)
+    @ExecuteOn(VIRTUAL)
     @Delete(value = "/{id}", produces = APPLICATION_JSON, consumes = APPLICATION_JSON)
     @Operation(summary = "Update item by ID", operationId = "delete", tags = {"items"})
     public MutableHttpResponse<?> delete(@Parameter @PathVariable("id") final UUID itemId) {

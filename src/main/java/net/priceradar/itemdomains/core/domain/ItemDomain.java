@@ -29,25 +29,32 @@ import java.util.UUID;
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class ItemDomain {
 
-  @EmbeddedId Id id;
+    @EmbeddedId
+    Id id;
 
-  @NonNull @Size(min = 1, max = 5000)
-  @Schema(example = "https://www.idealista.pt/imovel/32970006/", description = "direct uri to the item")
-  String uri;
+    @NonNull @Size(min = 1, max = 5000)
+    @Schema(example = "https://www.idealista.pt/imovel/32970006/", description = "direct uri to the item")
+    String uri;
 
-  @NonNull
-  Instant createdAt;
+    @Nullable @Size(min = 1, max = 5000)
+    @Schema(example = "https://img4.idealista.pt/blur/244499689.jpg", description = "direct uri to the thumbnail")
+    String thumbnailUri;
 
-  @Nullable
-  @TypeDef(type = DataType.JSON)
-  @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
-  Map<String, String> metadata;
+    @NonNull
+    Instant createdAt;
 
-  @Data
-  @Embeddable
-  @AllArgsConstructor
-  public static class Id implements Serializable {
-    @MappedProperty("item_id") UUID itemId;
-    @MappedProperty("domain_id") @Size(min = 1, max = 100) String domainId;
-  }
+    @Nullable
+    @TypeDef(type = DataType.JSON)
+    @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
+    Map<String, String> metadata;
+
+    @Data
+    @Embeddable
+    @AllArgsConstructor
+    public static class Id implements Serializable {
+        @MappedProperty("item_id")
+        UUID itemId;
+        @MappedProperty("domain_id")
+        @Size(min = 1, max = 100) String domainId;
+    }
 }

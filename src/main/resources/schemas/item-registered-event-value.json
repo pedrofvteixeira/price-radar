@@ -4,76 +4,83 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
   "definitions": {
-      "Domain": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id"
-        ]
+    "Domain": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
       },
-      "Price": {
-        "type": "object",
-        "properties": {
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "price_in_eur": {
-            "type": "string"
-          }
+      "required": [
+        "id"
+      ]
+    },
+    "Price": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
         },
-        "required": [
-          "created_at",
-          "price_in_eur"
-        ]
+        "price_in_eur": {
+          "type": "string"
+        }
       },
-      "Item": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "category_id": {
-            "type": "integer"
-          },
-          "domains": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/Domain"
-            }
-          },
-          "prices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/definitions/Price"
-            }
+      "required": [
+        "created_at",
+        "price_in_eur"
+      ]
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "category_id": {
+          "type": "integer"
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Domain"
           }
         },
-        "required": [
-          "id",
-          "category_id",
-          "domains",
-          "prices"
-        ]
+        "prices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Price"
+          }
+        }
       },
-      "Operation": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "error_message": {
-            "type": "string"
-          }
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "category_id",
+        "domains",
+        "prices",
+        "images"
+      ]
+    },
+    "Operation": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
         },
-        "required": [
-          "success"
-        ]
-      }
+        "error_message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "success"
+      ]
+    }
   },
   "properties": {
     "uri": {

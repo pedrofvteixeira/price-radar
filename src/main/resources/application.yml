@@ -17,7 +17,7 @@ micronaut:
       enabled: true # feeds the /health endpoint, useful for liveness/readiness probes
   caches:
     local:
-      expire-after-write: 30s
+      expire-after-write: 10m
       initial-capacity: 10
       maximum-size: 50
 
@@ -32,7 +32,7 @@ datasources:
     pool-name: price_radar_pool
     schema: price_radar
     minimumIdle: 0
-    maximumPoolSize: 100
+    maximumPoolSize: 150
     maxLifetime: 900000
     automaticValidationQuery: false
     transactionIsolation: TRANSACTION_SERIALIZABLE
@@ -79,28 +79,28 @@ kafka:
 
 features:
   admin:
-    evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:false}"
+    evict-caches.enabled: "${ADMIN_INVALIDATE_CACHES_ENABLED:true}"
   categories:
     rest:
-      write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:false}"
-      delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:false}"
+      write.enabled: "${CATEGORIES_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${CATEGORIES_REST_DELETE_ENABLED:true}"
   domains:
     rest:
-      write.enabled: "${DOMAINS_REST_WRITE_ENABLED:false}"
-      delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:false}"
+      write.enabled: "${DOMAINS_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${DOMAINS_REST_DELETE_ENABLED:true}"
   items:
     kafka:
       register.enabled: "${ITEM_KAFKA_REGISTER_ENABLED:false}"
     rest:
       write.enabled: "${ITEMS_REST_WRITE_ENABLED:true}"
       register.enabled: "${ITEMS_REST_REGISTER_ENABLED:true}"
-      delete.enabled: "${ITEMS_REST_DELETE_ENABLED:false}"
+      delete.enabled: "${ITEMS_REST_DELETE_ENABLED:true}"
   item-prices:
     kafka:
       update.enabled: "${ITEM_PRICE_UPDATE_CONSUMER_ENABLED:false}"
     rest:
-      write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:false}"
-      delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:false}"
+      write.enabled: "${ITEM_PRICES_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEM_PRICES_REST_DELETE_ENABLED:true}"
     categories-update-scheduler:
       enabled: "${ITEM_PRICES_UPDATE_SCHEDULER_ENABLED:true}"
       every-half-hour: [ ]
@@ -121,8 +121,12 @@ features:
         - "Realty::Industrial"
   item-domains:
     rest:
-      write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:false}"
-      delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:false}"
+      write.enabled: "${ITEM_DOMAINS_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEM_DOMAINS_REST_DELETE_ENABLED:true}"
+  item-images:
+    rest:
+      write.enabled: "${ITEM_IMAGES_REST_WRITE_ENABLED:true}"
+      delete.enabled: "${ITEM_IMAGES_REST_DELETE_ENABLED:true}"
 
 jsoup.connect:
   timeout: 5000 # millis

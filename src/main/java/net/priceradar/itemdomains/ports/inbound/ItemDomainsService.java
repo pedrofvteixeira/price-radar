@@ -1,7 +1,5 @@
 package net.priceradar.itemdomains.ports.inbound;
 
-import jakarta.validation.Valid;
-import lombok.NonNull;
 import net.priceradar.common.CacheableEntity;
 import net.priceradar.itemdomains.core.domain.ItemDomain;
 
@@ -11,15 +9,15 @@ import java.util.UUID;
 
 public interface ItemDomainsService extends CacheableEntity<ItemDomain> {
 
-  List<ItemDomain> findAll();
+    List<ItemDomain> findAll();
 
-  Optional<ItemDomain> findById(@NonNull ItemDomain.Id id);
+    Optional<ItemDomain> findById(ItemDomain.Id id);
 
-  List<ItemDomain> findByItemId(@NonNull UUID itemId);
+    List<ItemDomain> findByItemId(UUID itemId);
 
-  ItemDomain.Id save(@NonNull @Valid ItemDomain price);
+    ItemDomain.Id save(ItemDomain price);
 
-  ItemDomain.Id update(@NonNull @Valid ItemDomain category);
+    ItemDomain.Id update(ItemDomain category);
 
-  Boolean deleteById(@NonNull ItemDomain.Id id);
+    Boolean deleteById(ItemDomain.Id id);
 }

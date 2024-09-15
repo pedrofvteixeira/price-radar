@@ -1,6 +1,8 @@
 package net.priceradar.items.core;
 
 import jakarta.inject.Singleton;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,7 @@ import net.priceradar.domains.ports.outbound.DomainRepository;
 import net.priceradar.domains.ports.outbound.WebParser;
 import net.priceradar.itemdomains.core.domain.ItemDomain;
 import net.priceradar.itemdomains.ports.outbound.ItemDomainsRepository;
+import net.priceradar.itemimages.core.domain.ItemImage;
 import net.priceradar.itemprices.core.domain.ItemPrice;
 import net.priceradar.itemprices.ports.outbound.ItemPricesRepository;
 import net.priceradar.items.core.domain.Item;
@@ -102,7 +105,8 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public Item save(@NonNull Item item) {
+    @Transactional
+    public Item save(@NonNull @Valid Item item) {
         try {
             var it = getItemRepository().save(item);
             log.info("created item {}", it);
@@ -115,7 +119,8 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public UUID update(@NonNull Item item) {
+    @Transactional
+    public UUID update(@NonNull @Valid Item item) {
         try {
             var it = getItemRepository().update(item);
             log.info("updated item {}", it);
@@ -128,6 +133,7 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
+    @Transactional
     public Boolean deleteById(@NonNull UUID id) {
         try {
             var it = getItemRepository().findById(id);
@@ -152,7 +158,9 @@ public class ItemServiceImpl implements ItemService {
     private Item buildItem(@NonNull String url, @NonNull Category category, @NonNull Domain domain) {
         var price = domainPriceService.fetchPriceFromUrl(url, domain)
                 .orElseThrow(() -> onRead(format("Unable to locate a price [url=%s][domain=%s]", url, domain), null));
-        Optional<String> name = isNotEmpty(domain.getNameXpath()) ? webParser.getText(url, domain.getNameXpath()):empty();
+        Optional<String> name = isNotEmpty(domain.getNameXpath()) ? webParser.getText(url, domain.getNameXpath()) : empty();
+
+        var itemId = UUID.randomUUID();
 
         /* TODO integrate with wayback */
         final Map<String, String> metadata = new HashMap<>();
@@ -165,10 +173,19 @@ public class ItemServiceImpl implements ItemService {
             });
         }
 
-        var itemId = UUID.randomUUID();
+        var thumbnailUrl = "";
+        var itemImages = new ArrayList<ItemImage>();
+        if (isNotEmpty(domain.getThumbnailXpath())) {
+            var innerText = webParser.getImageUrl(url, domain.getThumbnailXpath());
+            if (innerText!=null && innerText.isPresent()) {
+                thumbnailUrl = innerText.get().trim();
+                itemImages.add(new ItemImage(new ItemImage.Id(itemId, thumbnailUrl)));
+            }
+        }
+
         var itemPrices = List.of(new ItemPrice(new ItemPrice.Id(itemId, now()), price, Map.of()));
-        var itemDomains = List.of(new ItemDomain(new ItemDomain.Id(itemId, domain.getId()), url, now(), Map.of()));
-        return new Item(itemId, name.orElse(""), category, itemPrices, itemDomains, metadata, now(), now(), true /* active */);
+        var itemDomains = List.of(new ItemDomain(new ItemDomain.Id(itemId, domain.getId()), url, thumbnailUrl, now(), Map.of()));
+        return new Item(itemId, name.orElse(""), category, itemPrices, itemImages, itemDomains, metadata, now(), now(), true /* active */);
     }
 
     private Category getCategory(@NonNull String group, @NonNull String subgroup) {

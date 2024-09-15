@@ -1,6 +1,8 @@
 package net.priceradar.categories.core;
 
 import jakarta.inject.Singleton;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,78 +21,81 @@ import static net.priceradar.PriceRadarException.*;
 @RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
 
-  private final CategoryRepository repository;
+    private final CategoryRepository repository;
 
-  @Override
-  public List<Category> findAll() {
-    return repository.findAll();
-  }
-
-  @Override
-  public List<String> findDistinctGroupNames() {
-    return repository.findDistinctGroup();
-  }
-
-  @Override
-  public Optional<Category> findById(@NonNull Integer id) {
-    return repository.findById(id);
-  }
-
-  @Override
-  public List<Category> findByGroup(@NonNull String group) {
-    return repository.findByGroup(group);
-  }
-
-  @Override
-  public Optional<Category> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup) {
-    return repository.findByGroupAndSubgroup(group, subgroup);
-  }
-
-  @Override
-  public Integer save(@NonNull Category category) {
-    try {
-      var cat = repository.save(category);
-      log.info("created category id {}", cat);
-      cacheEvict(cat); // findAll, findByGroup, ... might need refreshing
-      return cat.getId();
-    } catch (Exception ex) {
-      log.error("error creating category {}", category, ex);
-      throw onCreate(format("%s", category), ex);
+    @Override
+    public List<Category> findAll() {
+        return repository.findAll();
     }
-  }
 
-  @Override
-  public Integer update(@NonNull Category category) {
-    try {
-      var cat = repository.update(category);
-      log.info("updated category id {}", cat);
-      cacheEvict(cat); // findAll, findByGroup, ... might need refreshing
-      return cat.getId();
-    } catch (Exception ex) {
-      log.error("error updating category {}", category, ex);
-      throw onUpdate(format("%s", category), ex);
+    @Override
+    public List<String> findDistinctGroupNames() {
+        return repository.findDistinctGroup();
     }
-  }
 
-  @Override
-  public Boolean deleteById(@NonNull Integer id) {
-    try {
-      var cat = repository.findById(id);
-      if (cat.isEmpty()) {
-        return false;
-      }
-      repository.deleteById(id);
-      log.info("deleted category id {}", cat);
-      cacheEvict(cat.get()); // findAll, findByGroup, ... might need refreshing
-      return true;
-    } catch (Exception ex) {
-      log.error("error deleting category {}", id, ex);
-      throw onDelete(format("%s", id), ex);
+    @Override
+    public Optional<Category> findById(@NonNull Integer id) {
+        return repository.findById(id);
     }
-  }
 
-  @Override
-  public void cacheEvict(@NonNull Category category) {
-    repository.cacheEvict(category);
-  }
+    @Override
+    public List<Category> findByGroup(@NonNull String group) {
+        return repository.findByGroup(group);
+    }
+
+    @Override
+    public Optional<Category> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup) {
+        return repository.findByGroupAndSubgroup(group, subgroup);
+    }
+
+    @Override
+    @Transactional
+    public Integer save(@NonNull @Valid Category category) {
+        try {
+            var cat = repository.save(category);
+            log.info("created category id {}", cat);
+            cacheEvict(cat); // findAll, findByGroup, ... might need refreshing
+            return cat.getId();
+        } catch (Exception ex) {
+            log.error("error creating category {}", category, ex);
+            throw onCreate(format("%s", category), ex);
+        }
+    }
+
+    @Override
+    @Transactional
+    public Integer update(@NonNull @Valid Category category) {
+        try {
+            var cat = repository.update(category);
+            log.info("updated category id {}", cat);
+            cacheEvict(cat); // findAll, findByGroup, ... might need refreshing
+            return cat.getId();
+        } catch (Exception ex) {
+            log.error("error updating category {}", category, ex);
+            throw onUpdate(format("%s", category), ex);
+        }
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteById(@NonNull Integer id) {
+        try {
+            var cat = repository.findById(id);
+            if (cat.isEmpty()) {
+                return false;
+            }
+            repository.deleteById(id);
+            log.info("deleted category id {}", cat);
+            cacheEvict(cat.get()); // findAll, findByGroup, ... might need refreshing
+            return true;
+        } catch (Exception ex) {
+            log.error("error deleting category {}", id, ex);
+            throw onDelete(format("%s", id), ex);
+        }
+    }
+
+    @Override
+    public void cacheEvict(@NonNull Category category) {
+        repository.cacheEvict(category);
+    }
 }

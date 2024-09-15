@@ -1,6 +1,8 @@
 package net.priceradar.itemprices.core;
 
 import jakarta.inject.Singleton;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +30,7 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     private final DomainPriceService domainPriceService;
 
     @Override
-    public Optional<ItemPrice> fetchNewPriceForItemInDomain(@NonNull Item item, @NonNull String domainId) {
+    public Optional<ItemPrice> fetchNewPriceForItemInDomain(@NonNull @Valid Item item, @NonNull String domainId) {
         var itemDomain = item.getDomains().stream().filter(i -> domainId.equals(i.getId().getDomainId())).findFirst()
                 .orElseThrow(() -> onRead(format("Item %s does not have domainId %s", item, domainId), null));
 
@@ -43,7 +45,7 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     }
 
     @Override
-    public Optional<ItemPrice> findById(@NonNull ItemPrice.Id id) {
+    public Optional<ItemPrice> findById(@NonNull @Valid ItemPrice.Id id) {
         return repository.findById(id);
     }
 
@@ -58,7 +60,8 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     }
 
     @Override
-    public ItemPrice.Id save(@NonNull ItemPrice itemPrice) {
+    @Transactional
+    public ItemPrice.Id save(@NonNull @Valid ItemPrice itemPrice) {
         try {
             var price = repository.save(itemPrice);
             cacheEvict(price);
@@ -71,7 +74,8 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     }
 
     @Override
-    public ItemPrice.Id update(@NonNull ItemPrice itemPrice) {
+    @Transactional
+    public ItemPrice.Id update(@NonNull @Valid ItemPrice itemPrice) {
         try {
             var price = repository.update(itemPrice);
             cacheEvict(price);
@@ -84,7 +88,8 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     }
 
     @Override
-    public Boolean deleteById(@NonNull ItemPrice.Id id) {
+    @Transactional
+    public Boolean deleteById(@NonNull @Valid ItemPrice.Id id) {
         try {
             var price = repository.findById(id);
             if (price.isEmpty()) {
@@ -101,7 +106,7 @@ public class ItemPricesServiceImpl implements ItemPricesService {
     }
 
     @Override
-    public void cacheEvict(@NonNull ItemPrice price) {
+    public void cacheEvict(@NonNull @Valid ItemPrice price) {
         repository.cacheEvict(price);
     }
 }

@@ -11,6 +11,7 @@ import net.priceradar.ItemRegisterCommandValue;
 import net.priceradar.PriceRadarException;
 import net.priceradar.items.ports.inbound.ItemService;
 
+import java.util.List;
 import java.util.Map;
 
 import static io.micronaut.configuration.kafka.annotation.ErrorStrategyValue.RETRY_EXPONENTIALLY_ON_ERROR;
@@ -33,7 +34,8 @@ public class ItemRegisterCommandConsumer {
     @Topic("item-register-command")
     void consume(@MessageBody final ItemRegisterCommandValue val) {
         log.info("ItemRegisterCommandConsumer.consume({})", val);
-        Map<String, String> metadata = val.getMetadata()!=null ? val.getMetadata().getAdditionalProperties():Map.of();
+        Map<String, String> metadata = val.getMetadata()!=null ? val.getMetadata().getAdditionalProperties() : Map.of();
+        List<String> images = val.getImages()!=null ? val.getImages() : List.of();
         try {
             var id = service.register(val.getUri(), val.getCategory().getGroup(), val.getCategory().getSubgroup(), metadata);
             log.info("created item with id {}", id);

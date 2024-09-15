@@ -28,19 +28,15 @@ public interface CategoryRepository extends CacheableEntity<Category>, CrudRepos
     List<String> findDistinctGroup();
 
     @Cacheable
-    Optional<Category> findById(@NonNull Integer id);
+    Optional<Category> findById(Integer id);
 
     @Cacheable
-    List<Category> findByGroup(@NonNull String group);
+    List<Category> findByGroup(String group);
 
     @Cacheable
-    Optional<Category> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup);
+    Optional<Category> findByGroupAndSubgroup(String group, String subgroup);
 
-    Category save(@NonNull Category category);
-
-    Category update(@NonNull Category category);
-
-    void deleteById(@NonNull Integer id);
+    void deleteById(Integer id);
 
     default void cacheEvict(@NonNull Category category) {
         cacheEvict(category.getGroup() + "#" + category.getSubgroup());

@@ -15,6 +15,7 @@ import lombok.ToString;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.categories.core.domain.Category;
 import net.priceradar.itemdomains.core.domain.ItemDomain;
+import net.priceradar.itemimages.core.domain.ItemImage;
 import net.priceradar.itemprices.core.domain.ItemPrice;
 
 import java.time.Instant;
@@ -36,30 +37,40 @@ import static io.micronaut.data.annotation.Relation.Kind.ONE_TO_MANY;
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class Item {
 
-  @Id @Schema(example = "31ac25b7-0a37-4b77-b8b6-6dbfe5dd484a")
-  UUID id;
+    @Id
+    @Schema(example = "31ac25b7-0a37-4b77-b8b6-6dbfe5dd484a")
+    UUID id;
 
-  @Size(min = 1, max = 500) @Schema(example = "macbook pro 13 2023")
-  String name;
+    @Size(min = 1, max = 500)
+    @Schema(example = "macbook pro 13 2023")
+    String name;
 
-  @MappedProperty("category_id") @Relation(value = MANY_TO_ONE)
-  Category category;
+    @MappedProperty("category_id")
+    @Relation(value = MANY_TO_ONE)
+    Category category;
 
-  @Relation(value = ONE_TO_MANY, mappedBy = "id.itemId", cascade = ALL)
-  @Nullable List<ItemPrice> prices;
+    @Relation(value = ONE_TO_MANY, mappedBy = "id.itemId", cascade = ALL)
+    @Nullable
+    List<ItemPrice> prices;
 
-  @Relation(value = ONE_TO_MANY, mappedBy = "id.itemId", cascade = ALL)
-  @Nullable List<ItemDomain> domains;
+    @Relation(value = ONE_TO_MANY, mappedBy = "id.itemId", cascade = ALL)
+    @Nullable
+    List<ItemImage> images;
 
-  @TypeDef(type = DataType.JSON)
-  @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
-  @Nullable Map<String, String> metadata;
+    @Relation(value = ONE_TO_MANY, mappedBy = "id.itemId", cascade = ALL)
+    @Nullable
+    List<ItemDomain> domains;
 
-  @Schema(example = "2024-01-21T16:32:28Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
-  Instant createdAt;
+    @TypeDef(type = DataType.JSON)
+    @Schema(example = "{\"wayback\": \"https://web.archive.org/web/20131001152630/http://www.cnn.com/\"}")
+    @Nullable
+    Map<String, String> metadata;
 
-  @Schema(example = "2024-01-21T16:32:28Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
-  Instant lastUpdatedAt;
+    @Schema(example = "2024-01-21T16:32:28Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
+    Instant createdAt;
 
-  Boolean active;
+    @Schema(example = "2024-01-21T16:32:28Z", description = "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
+    Instant lastUpdatedAt;
+
+    Boolean active;
 }

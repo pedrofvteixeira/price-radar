@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------
 -- CATEGORIES
 -- ------------------------------------------------------------
-CREATE TABLE categories
+create TABLE categories
 (
     "id"               INTEGER          NOT NULL,
     "group"            VARCHAR(100)     NOT NULL,
@@ -15,14 +15,14 @@ comment on column categories."id" is 'Id of the category.';
 comment on column categories."group" is 'Category group. Examples: realty, automotive, electronics, ...';
 comment on column categories."subgroup" is 'Category subgroup. Examples: residential, bikes, laptops, ...';
 
-CREATE INDEX index_categories_group ON categories ("group");
-CREATE INDEX index_categories_group_subgroup ON categories ("group", "subgroup");
+create index index_categories_group on categories ("group");
+create index index_categories_group_subgroup on categories ("group", "subgroup");
 
 
 -- ------------------------------------------------------------
 -- DOMAINS
 -- ------------------------------------------------------------
-CREATE TABLE domains
+create TABLE domains
 (
     "id"                            VARCHAR(100)         NOT NULL,
     "price_xpath"                   VARCHAR(500)         NOT NULL,
@@ -31,25 +31,27 @@ CREATE TABLE domains
     "price_group_symbol"            VARCHAR(1)           NOT NULL DEFAULT '',
     "price_decimal_symbol"          VARCHAR(1)           NOT NULL DEFAULT '.',
     "name_xpath"                    VARCHAR(500),
+    "thumbnail_xpath"               VARCHAR(5000),
     "additional_xpaths"             JSON                 NOT NULL DEFAULT '{}',
 
     PRIMARY KEY ("id")
 );
 
-COMMENT ON COLUMN  domains."id" IS 'Domain Id. Examples: idealista.pt, auto.sapo.pt, mediamarkt.pt, ...';
-COMMENT ON COLUMN  domains."price_xpath" IS 'Xpath to fetch the price value from the domain.';
-COMMENT ON COLUMN  domains."decimals_price_xpath" IS 'Xpath to fetch the decimal side of the price value from the domain.';
-COMMENT ON COLUMN  domains."decimals_are_separate" IS 'Some domains have the price split across elements, one having the integer and another one having the decimals part.';
-COMMENT ON COLUMN  domains."price_group_symbol" IS 'Symbol used for number grouping. Example: 10000 might be grouped as 10.000 in the domain.';
-COMMENT ON COLUMN  domains."price_decimal_symbol" IS 'Symbol used for decimal separation. Example: 9.99 might be used in the domain.';
-COMMENT ON COLUMN  domains."name_xpath" IS 'Xpath to fetch the name value from the domain.';
-COMMENT ON COLUMN  domains."additional_xpaths" IS 'Other xpaths also deemed relevant to fetch values from the domain.';
+comment on column  domains."id" is 'Domain Id. Examples: idealista.pt, auto.sapo.pt, mediamarkt.pt, ...';
+comment on column  domains."price_xpath" is 'Xpath to fetch the price value from the domain.';
+comment on column  domains."decimals_price_xpath" is 'Xpath to fetch the decimal side of the price value from the domain.';
+comment on column  domains."decimals_are_separate" is 'Some domains have the price split across elements, one having the integer and another one having the decimals part.';
+comment on column  domains."price_group_symbol" is 'Symbol used for number grouping. Example: 10000 might be grouped as 10.000 in the domain.';
+comment on column  domains."price_decimal_symbol" is 'Symbol used for decimal separation. Example: 9.99 might be used in the domain.';
+comment on column  domains."name_xpath" is 'Xpath to fetch the name value from the domain.';
+comment on column  domains."thumbnail_xpath" is 'Xpath to fetch the thumbnail from the domain.';
+comment on column  domains."additional_xpaths" is 'Other xpaths also deemed relevant to fetch values from the domain.';
 
 
 -- ------------------------------------------------------------
 -- ITEMS
 -- ------------------------------------------------------------
-CREATE TABLE items
+create TABLE items
 (
     "id"                     UUID                                 NOT NULL,
     "name"                   VARCHAR(500)                         NOT NULL           DEFAULT '',
@@ -62,20 +64,20 @@ CREATE TABLE items
     PRIMARY KEY ("id")
 );
 
-COMMENT ON COLUMN items."id" IS 'Id of the item';
-COMMENT ON COLUMN items."category_id" IS 'Id of the category of the item';
-COMMENT ON COLUMN items."metadata" IS 'Other attributes also deemed relevant for this item';
-COMMENT ON COLUMN items."created_at" IS 'Date the item was created';
-COMMENT ON COLUMN items."last_updated_at" IS 'Date when the item was last updated';
-COMMENT ON COLUMN items."active" IS 'if the active is active (useful for soft-deletes)';
+comment on column items."id" is 'Id of the item';
+comment on column items."category_id" is 'Id of the category of the item';
+comment on column items."metadata" is 'Other attributes also deemed relevant for this item';
+comment on column items."created_at" is 'Date the item was created';
+comment on column items."last_updated_at" is 'Date when the item was last updated';
+comment on column items."active" is 'if the active is active (useful for soft-deletes)';
 
-ALTER TABLE items ADD CONSTRAINT fk_categories FOREIGN KEY ("category_id") REFERENCES categories ("id");
+alter table items add CONSTRAINT fk_categories FOREIGN KEY ("category_id") REFERENCES categories ("id");
 
 
 -- ------------------------------------------------------------
 -- ITEM PRICES
 -- ------------------------------------------------------------
-CREATE TABLE item_prices
+create TABLE item_prices
 (
     "item_id"          UUID                                                         NOT NULL,
     "created_at"       TIMESTAMP WITH TIME ZONE                                     NOT NULL           DEFAULT NOW(),
@@ -85,36 +87,51 @@ CREATE TABLE item_prices
     PRIMARY KEY ("item_id", "created_at")
 );
 
-COMMENT ON COLUMN item_prices."item_id" IS 'id of the item';
-COMMENT ON COLUMN item_prices."created_at" IS 'Date of the price';
-COMMENT ON COLUMN item_prices."price_in_eur" IS 'Price value in EUR';
-COMMENT ON COLUMN item_prices."metadata" IS 'Other attributes also deemed relevant for this price';
+comment on column item_prices."item_id" is 'id of the item';
+comment on column item_prices."created_at" is 'Date of the price';
+comment on column item_prices."price_in_eur" is 'Price value in EUR';
+comment on column item_prices."metadata" is 'Other attributes also deemed relevant for this price';
 
-CREATE INDEX index_item_prices_created_at ON item_prices ("created_at");
+create index index_item_prices_created_at on item_prices ("created_at");
 
-ALTER TABLE item_prices ADD CONSTRAINT fk_item_prices FOREIGN KEY ("item_id") REFERENCES items ("id");
+alter table item_prices add CONSTRAINT fk_item_prices FOREIGN KEY ("item_id") REFERENCES items ("id");
 
 
 -- ------------------------------------------------------------
 -- ITEM DOMAINS
 -- ------------------------------------------------------------
-CREATE TABLE item_domains
+create TABLE item_domains
 (
     "item_id"          UUID                                                         NOT NULL,
     "domain_id"        VARCHAR(100)                                                 NOT NULL,
     "uri"              VARCHAR(5000)                                                NOT NULL,
+    "thumbnail_uri"    VARCHAR(5000),
     "created_at"       TIMESTAMP WITH TIME ZONE                                     NOT NULL           DEFAULT NOW(),
     "metadata"         JSON                                                         NOT NULL           DEFAULT '{}',
 
     PRIMARY KEY ("item_id", "domain_id")
 );
 
-COMMENT ON COLUMN item_domains."item_id" IS 'item id';
-COMMENT ON COLUMN item_domains."domain_id" IS 'domain id';
-COMMENT ON COLUMN item_domains."created_at" IS 'Date of the price';
-COMMENT ON COLUMN item_domains."metadata" IS 'Other attributes also deemed relevant for this price';
+comment on column item_domains."item_id" is 'item id';
+comment on column item_domains."domain_id" is 'domain id';
+comment on column item_domains."created_at" is 'Date of the price';
+comment on column item_domains."metadata" is 'Other attributes also deemed relevant for this price';
 
-CREATE INDEX index_item_domains_uri ON item_domains ("uri");
+create index index_item_domains_uri on item_domains ("uri");
 
-ALTER TABLE item_domains ADD CONSTRAINT fk_item_domains_item_id FOREIGN KEY ("item_id") REFERENCES items ("id");
-ALTER TABLE item_domains ADD CONSTRAINT fk_item_domains_domain_id FOREIGN KEY ("domain_id") REFERENCES domains ("id");
+alter table item_domains add CONSTRAINT fk_item_domains_item_id FOREIGN KEY ("item_id") REFERENCES items ("id");
+alter table item_domains add CONSTRAINT fk_item_domains_domain_id FOREIGN KEY ("domain_id") REFERENCES domains ("id");
+
+-- ------------------------------------------------------------
+-- ITEM IMAGES
+-- ------------------------------------------------------------
+create TABLE item_images
+(
+    "item_id"          UUID                                                         NOT NULL,
+    "url"              VARCHAR(5000)                                                NOT NULL,
+
+    PRIMARY KEY ("item_id", "url")
+);
+
+comment on column item_images."item_id" is 'item id';
+comment on column item_images."url" is 'url of the image for the item';

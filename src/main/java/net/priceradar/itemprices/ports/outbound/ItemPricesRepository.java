@@ -5,7 +5,6 @@ import io.micronaut.data.annotation.Query;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
 import io.micronaut.data.model.query.builder.sql.Dialect;
 import io.micronaut.data.repository.CrudRepository;
-import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.common.CacheableEntity;
@@ -21,7 +20,7 @@ public interface ItemPricesRepository extends CacheableEntity<ItemPrice>, CrudRe
 
     List<ItemPrice> findAll();
 
-    Optional<ItemPrice> findById(@NonNull ItemPrice.Id id);
+    Optional<ItemPrice> findById(ItemPrice.Id id);
 
     @Query("""
             SELECT *
@@ -30,20 +29,13 @@ public interface ItemPricesRepository extends CacheableEntity<ItemPrice>, CrudRe
             ORDER BY created_at DESC
             LIMIT 1
             """)
-    Optional<ItemPrice> findLatestByItemId(@NonNull UUID itemId);
+    Optional<ItemPrice> findLatestByItemId(UUID itemId);
 
-    List<ItemPrice> findByItemId(@NonNull UUID itemId);
+    List<ItemPrice> findByItemId(UUID itemId);
 
-    @Transactional
-    ItemPrice save(@NonNull ItemPrice price);
+    void deleteById(ItemPrice.Id id);
 
-    @Transactional
-    ItemPrice update(@NonNull ItemPrice price);
-
-    @Transactional
-    void deleteById(@NonNull ItemPrice.Id id);
-
-    default void cacheEvictLatestPrices(@NonNull String key) {
+    default void cacheEvictLatestPrices(String key) {
     }
 
     @CacheInvalidate

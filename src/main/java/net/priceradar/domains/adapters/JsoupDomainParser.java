@@ -30,7 +30,17 @@ public class JsoupDomainParser implements WebParser {
     @Override
     public Optional<String> getText(@NonNull String url, @NonNull String xpath) {
         var doc = getDocument(url);
-        return Optional.ofNullable(doc!=null ? doc.selectXpath(xpath).text():null);
+        return Optional.ofNullable(doc!=null ? doc.selectXpath(xpath).text() : null);
+    }
+
+    @Override
+    public Optional<String> getImageUrl(@NonNull String url, @NonNull String xpath) {
+        return getAttribute(url, xpath, "src");
+    }
+
+    public Optional<String> getAttribute(@NonNull String url, @NonNull String xpath, @NonNull String attributeName) {
+        var doc = getDocument(url);
+        return Optional.ofNullable(doc!=null ? doc.selectXpath(xpath).attr(attributeName) : null);
     }
 
     @Cacheable

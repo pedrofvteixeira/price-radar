@@ -1,6 +1,8 @@
 package net.priceradar.itemdomains.core;
 
 import jakarta.inject.Singleton;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,68 +21,71 @@ import static net.priceradar.PriceRadarException.*;
 @RequiredArgsConstructor
 public class ItemDomainsServiceImpl implements net.priceradar.itemdomains.ports.inbound.ItemDomainsService {
 
-  private final ItemDomainsRepository repository;
+    private final ItemDomainsRepository repository;
 
-  @Override
-  public List<ItemDomain> findAll() {
-    return repository.findAll();
-  }
-
-  @Override
-  public Optional<ItemDomain> findById(@NonNull ItemDomain.Id id) {
-    return repository.findById(id);
-  }
-
-  @Override
-  public List<ItemDomain> findByItemId(@NonNull UUID itemId) {
-    return repository.findByItemId(itemId);
-  }
-
-  @Override
-  public ItemDomain.Id save(@NonNull ItemDomain itemDomain) {
-    try {
-      var domain = repository.save(itemDomain);
-      log.info("created item domain id {}", domain);
-      cacheEvict(domain);
-      return domain.getId();
-    } catch (Exception ex) {
-      log.error("error creating item domain {}", itemDomain, ex);
-      throw onCreate(format("%s", itemDomain), ex);
+    @Override
+    public List<ItemDomain> findAll() {
+        return repository.findAll();
     }
-  }
 
-  @Override
-  public ItemDomain.Id update(@NonNull ItemDomain itemDomain) {
-    try {
-      var domain = repository.update(itemDomain);
-      log.info("updated item domain id {}", domain);
-      cacheEvict(domain);
-      return domain.getId();
-    } catch (Exception ex) {
-      log.error("error updating item domain {}", itemDomain, ex);
-      throw onUpdate(format("%s", itemDomain), ex);
+    @Override
+    public Optional<ItemDomain> findById(@NonNull @Valid ItemDomain.Id id) {
+        return repository.findById(id);
     }
-  }
 
-  @Override
-  public Boolean deleteById(@NonNull ItemDomain.Id id) {
-    try {
-      var domain = repository.findById(id);
-      if (domain.isEmpty()) {
-        return false;
-      }
-      repository.deleteById(id);
-      log.info("deleted item domain {}", domain);
-      cacheEvict(domain.get());
-      return true;
-    } catch (Exception ex) {
-      log.error("error deleting item domain {}", id, ex);
-      throw onDelete(format("%s", id), ex);
+    @Override
+    public List<ItemDomain> findByItemId(@NonNull UUID itemId) {
+        return repository.findByItemId(itemId);
     }
-  }
 
-  @Override
-  public void cacheEvict(@NonNull ItemDomain itemDomain) {
-    repository.cacheEvict(itemDomain);
-  }
+    @Override
+    @Transactional
+    public ItemDomain.Id save(@NonNull @Valid ItemDomain itemDomain) {
+        try {
+            var domain = repository.save(itemDomain);
+            log.info("created item domain id {}", domain);
+            cacheEvict(domain);
+            return domain.getId();
+        } catch (Exception ex) {
+            log.error("error creating item domain {}", itemDomain, ex);
+            throw onCreate(format("%s", itemDomain), ex);
+        }
+    }
+
+    @Override
+    @Transactional
+    public ItemDomain.Id update(@NonNull @Valid ItemDomain itemDomain) {
+        try {
+            var domain = repository.update(itemDomain);
+            log.info("updated item domain id {}", domain);
+            cacheEvict(domain);
+            return domain.getId();
+        } catch (Exception ex) {
+            log.error("error updating item domain {}", itemDomain, ex);
+            throw onUpdate(format("%s", itemDomain), ex);
+        }
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteById(@NonNull @Valid ItemDomain.Id id) {
+        try {
+            var domain = repository.findById(id);
+            if (domain.isEmpty()) {
+                return false;
+            }
+            repository.deleteById(id);
+            log.info("deleted item domain {}", domain);
+            cacheEvict(domain.get());
+            return true;
+        } catch (Exception ex) {
+            log.error("error deleting item domain {}", id, ex);
+            throw onDelete(format("%s", id), ex);
+        }
+    }
+
+    @Override
+    public void cacheEvict(@NonNull ItemDomain itemDomain) {
+        repository.cacheEvict(itemDomain);
+    }
 }

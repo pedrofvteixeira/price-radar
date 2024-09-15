@@ -6,7 +6,6 @@ import io.micronaut.data.annotation.Query;
 import io.micronaut.data.jdbc.annotation.JdbcRepository;
 import io.micronaut.data.model.query.builder.sql.Dialect;
 import io.micronaut.data.repository.CrudRepository;
-import jakarta.transaction.Transactional;
 import lombok.NonNull;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.common.CacheableEntity;
@@ -36,9 +35,9 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "category")
     @Join(value = "prices", type = Join.Type.LEFT_FETCH)
     @Join(value = "domains", type = Join.Type.LEFT_FETCH)
-    Optional<Item> findById(@NonNull UUID id);
+    Optional<Item> findById(UUID id);
 
-    default List<Item> findByCategoryId(@NonNull Integer categoryId, boolean includePriceHistory) {
+    default List<Item> findByCategoryId(Integer categoryId, boolean includePriceHistory) {
         var allItems = findByCategoryId(categoryId);
         return includePriceHistory
                 ? allItems.stream().map(Utils::sortPricesAscending).toList()
@@ -48,9 +47,9 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "category")
     @Join(value = "prices", type = Join.Type.LEFT_FETCH)
     @Join(value = "domains", type = Join.Type.LEFT_FETCH)
-    List<Item> findByCategoryId(@NonNull Integer categoryId);
+    List<Item> findByCategoryId(Integer categoryId);
 
-    default List<Item> findByGroup(@NonNull String group, boolean includePriceHistory) {
+    default List<Item> findByGroup(String group, boolean includePriceHistory) {
         final var allItems = findByGroup(group);
         return includePriceHistory
                 ? allItems.stream().map(Utils::sortPricesAscending).toList()
@@ -87,9 +86,9 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "category", alias = "c_")
     @Join(value = "prices", alias = "p_")
     @Join(value = "domains", alias = "d_")
-    List<Item> findByGroup(@NonNull String group);
+    List<Item> findByGroup(String group);
 
-    default List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup, boolean includePriceHistory) {
+    default List<Item> findByGroupAndSubgroup(String group, String subgroup, boolean includePriceHistory) {
         final var allItems = findByGroupAndSubgroup(group, subgroup);
         return includePriceHistory
                 ? allItems.stream().map(Utils::sortPricesAscending).toList()
@@ -126,16 +125,9 @@ public interface ItemRepository extends CacheableEntity<Item>, CrudRepository<It
     @Join(value = "category", alias = "c_")
     @Join(value = "prices", alias = "p_")
     @Join(value = "domains", alias = "d_")
-    List<Item> findByGroupAndSubgroup(@NonNull String group, @NonNull String subgroup);
+    List<Item> findByGroupAndSubgroup(String group, String subgroup);
 
-    @Transactional
-    Item save(@NonNull Item item);
-
-    @Transactional
-    Item update(@NonNull Item item);
-
-    @Transactional
-    void deleteById(@NonNull UUID id);
+    void deleteById(UUID id);
 
     @CacheInvalidate
     default void cacheEvict(@NonNull String key) {

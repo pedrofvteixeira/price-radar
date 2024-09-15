@@ -1,7 +1,5 @@
 package net.priceradar.domains.ports.inbound;
 
-import jakarta.validation.Valid;
-import lombok.NonNull;
 import net.priceradar.common.CacheableEntity;
 import net.priceradar.domains.core.domain.Domain;
 
@@ -10,15 +8,15 @@ import java.util.Optional;
 
 public interface DomainService extends CacheableEntity<Domain> {
 
-  List<Domain> findAll();
+    List<Domain> findAll();
 
-  List<String> findDistinctDomainNames();
+    List<String> findDistinctDomainNames();
 
-  Optional<Domain> findById(@NonNull String id);
+    Optional<Domain> findById(String id);
 
-  String save(@NonNull @Valid Domain domain);
+    String save(Domain domain);
 
-  String update(@NonNull @Valid Domain domain);
+    String update(Domain domain);
 
-  Boolean deleteById(@NonNull String id);
+    Boolean deleteById(String id);
 }
