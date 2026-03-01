@@ -44,7 +44,7 @@ docker compose up
 
 ## Architecture
 
-The backend is a **Micronaut 4** application following **hexagonal architecture** (ports and adapters). Java 21 with virtual threads.
+The backend is a **Micronaut 4** application following **hexagonal architecture** (ports and adapters). Java 25 with virtual threads.
 
 ### Package layout (under `net.priceradar`)
 Each domain module has the same internal structure:

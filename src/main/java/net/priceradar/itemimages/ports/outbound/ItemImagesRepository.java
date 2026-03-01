@@ -6,7 +6,6 @@ import io.micronaut.data.repository.CrudRepository;
 import lombok.NonNull;
 import net.priceradar.ExcludeFromJacocoGeneratedCoverage;
 import net.priceradar.common.CacheableEntity;
-import net.priceradar.itemdomains.core.domain.ItemDomain;
 import net.priceradar.itemimages.core.domain.ItemImage;
 
 import java.util.List;
@@ -26,7 +25,7 @@ public interface ItemImagesRepository extends CacheableEntity<ItemImage>, CrudRe
     default void cacheEvict(@NonNull String key) {
     }
 
-    default void cacheEvict(@NonNull ItemDomain price) {
-        cacheEvict(price.getId().getItemId().toString());
+    default void cacheEvict(@NonNull ItemImage image) {
+        cacheEvict(image.getId().getItemId().toString());
     }
 }

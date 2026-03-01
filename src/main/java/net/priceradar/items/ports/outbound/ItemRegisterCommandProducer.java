@@ -8,7 +8,6 @@ import net.priceradar.Category;
 import net.priceradar.ItemRegisterCommandValue;
 import net.priceradar.Metadata;
 
-import javax.annotation.Nullable;
 import java.net.URI;
 import java.util.Map;
 
@@ -21,7 +20,7 @@ public interface ItemRegisterCommandProducer {
   @Topic("item-register-command")
   ItemRegisterCommandValue produce(@NonNull ItemRegisterCommandValue val);
 
-  default ItemRegisterCommandValue produce(@NonNull URI uri, @NonNull String group, @NonNull String subgroup, @Nullable Map<String, String> metadata) {
+  default ItemRegisterCommandValue produce(@NonNull URI uri, @NonNull String group, @NonNull String subgroup, Map<String, String> metadata) {
     var meta = new Metadata();
     if (metadata != null) {
       metadata.forEach(meta::setAdditionalProperty);

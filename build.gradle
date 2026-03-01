@@ -7,11 +7,11 @@ buildscript {
 }
 
 plugins {
-    id("io.micronaut.application") version "$micronautVersion"
+    id("io.micronaut.application") version "$micronautPluginVersion"
     // states which micronaut version to use, as well as its transitive dependencies
-    id("io.micronaut.aot") version "$micronautVersion"
+    id("io.micronaut.aot") version "$micronautPluginVersion"
     id("jacoco")
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow") version "8.3.9"
 }
 
 apply plugin: "jsonschema2pojo"
@@ -20,7 +20,7 @@ apply plugin: "jsonschema2pojo"
 if (project.hasProperty('projVersion')) {
     version = project.projVersion
 } else {
-    version = '0.0.6'
+    version = '0.0.7'
 }
 
 group = "net.priceradar"
@@ -57,11 +57,12 @@ micronaut {
 
 dependencies {
     annotationProcessor "io.micronaut.data:micronaut-data-processor"
-    annotationProcessor "io.micronaut.openapi:micronaut-openapi"
-    annotationProcessor "org.projectlombok:lombok"
+    annotationProcessor "io.micronaut.openapi:micronaut-openapi:$micronautOpenApiVersion"
+    annotationProcessor "org.projectlombok:lombok:$lombokVersion"
 
     runtimeOnly "ch.qos.logback:logback-classic:$logbackVersion"
-    runtimeOnly("org.postgresql:postgresql:$postgresVersion")
+    runtimeOnly "org.flywaydb:flyway-database-postgresql"
+    runtimeOnly "org.postgresql:postgresql:$postgresVersion"
     runtimeOnly "net.logstash.logback:logstash-logback-encoder:$logstashLogbackEncoderVersion"
 
     implementation "com.github.f4b6a3:uuid-creator:$uuidCreatorVersion"
@@ -80,19 +81,18 @@ dependencies {
     implementation "io.swagger.core.v3:swagger-annotations"
     implementation "javax.persistence:javax.persistence-api:$persistenceApiVersion"
     implementation "org.apache.commons:commons-lang3:$commonsLangVersion"
-    implementation "org.apache.commons:commons-lang3:$commonsLangVersion"
     implementation "org.apache.httpcomponents.client5:httpclient5:$apacheHttpClient"
     implementation "org.apache.kafka:connect-runtime:$kafkaConnectRuntimeVersion"
     implementation "org.jsoup:jsoup:$jsoupVersion"
 
-    compileOnly "org.projectlombok:lombok"
+    compileOnly "org.projectlombok:lombok:$lombokVersion"
 
     testAnnotationProcessor "io.micronaut.data:micronaut-data-processor"
     testAnnotationProcessor "io.micronaut:micronaut-inject-java"
     testAnnotationProcessor "io.micronaut:micronaut-inject-groovy"
-    testAnnotationProcessor "org.projectlombok:lombok"
+    testAnnotationProcessor "org.projectlombok:lombok:$lombokVersion"
 
-    testCompileOnly "org.projectlombok:lombok"
+    testCompileOnly "org.projectlombok:lombok:$lombokVersion"
 
     testImplementation "io.confluent:kafka-schema-registry-client"
     testImplementation "io.micronaut.flyway:micronaut-flyway"
@@ -108,10 +108,10 @@ dependencies {
     testImplementation "org.mockito:mockito-core"
     testImplementation "org.mockito:mockito-inline:$mockitoVersion"
     testImplementation "org.mockito:mockito-junit-jupiter"
-    testImplementation "org.testcontainers:junit-jupiter"
-    testImplementation "org.testcontainers:kafka"
-    testImplementation("org.testcontainers:postgresql")
-    testImplementation "org.testcontainers:testcontainers"
+    testImplementation "org.testcontainers:junit-jupiter:$testcontainersVersion"
+    testImplementation "org.testcontainers:kafka:$testcontainersVersion"
+    testImplementation("org.testcontainers:postgresql:$testcontainersVersion")
+    testImplementation "org.testcontainers:testcontainers:$testcontainersVersion"
 }
 
 application {
@@ -119,8 +119,8 @@ application {
 }
 
 java {
-    sourceCompatibility = JavaVersion.toVersion("21")
-    targetCompatibility = JavaVersion.toVersion("21")
+    sourceCompatibility = JavaVersion.toVersion("25")
+    targetCompatibility = JavaVersion.toVersion("25")
 }
 
 test {
@@ -152,7 +152,7 @@ jsonSchema2Pojo {
     generateBuilders = true
     useInnerClassBuilders = true
     source = files("${project.rootDir}/src/main/resources/schemas")
-    targetDirectory = file("${project.buildDir}/generated/sources")
+    targetDirectory = layout.buildDirectory.dir("generated/sources").get().asFile
     targetPackage = "net.priceradar"
     includeJsr303Annotations = true
     includeHashcodeAndEquals = true
