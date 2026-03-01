@@ -51,10 +51,10 @@ public class ItemsV1Controller extends BaseV1Controller {
     @ExecuteOn(VIRTUAL)
     @Get(value = "/", produces = APPLICATION_JSON)
     @Operation(summary = "Get all items", operationId = "getAll", tags = {"items"})
-    public MutableHttpResponse<?> getAll(@Nullable @Parameter @QueryValue("group") String group,
-                                         @Nullable @Parameter @QueryValue("subgroup") String subgroup,
-                                         @Nullable @Parameter @PositiveOrZero @QueryValue("categoryId") Integer categoryId,
-                                         @Nullable @Parameter @QueryValue(defaultValue = "false") Boolean priceHistory) {
+    public MutableHttpResponse<?> getAll(@Nullable @QueryValue("group") String group,
+                                         @Nullable @QueryValue("subgroup") String subgroup,
+                                         @Nullable @PositiveOrZero @QueryValue("categoryId") Integer categoryId,
+                                         @Nullable @QueryValue(defaultValue = "false") Boolean priceHistory) {
         final var includePriceHistory = Boolean.TRUE.equals(priceHistory);
         if (categoryId!=null) {
             return processReadResultList(() -> getService().findByCategoryId(categoryId, includePriceHistory));

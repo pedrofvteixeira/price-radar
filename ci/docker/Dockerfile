@@ -1,10 +1,10 @@
-FROM amazoncorretto:21-alpine as app-build
+FROM amazoncorretto:25-alpine as app-build
 ARG VERSION
 COPY . /app
 WORKDIR /app
 RUN ./gradlew build -x test -P projVersion=$VERSION
 
-FROM amazoncorretto:21-alpine as app-deployment
+FROM amazoncorretto:25-alpine as app-deployment
 ARG VERSION
 
 # switch to amazoncorretto's non-root user for the remainder of the work
